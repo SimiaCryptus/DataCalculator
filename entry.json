@@ -1,0 +1,11 @@
+{
+    "id": "DataCalculator",
+    "title": "Data Calculator",
+    "category": "tool",
+    "href": "index.html",
+    "readme": "README.md",
+    "section": "tools",
+    "icon": "DC",
+    "launchLabel": "Open Data Calculator",
+    "pitch": "A tool for performing various data calculations."
+}

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>DataCalculator: mortgage</title>
+</head>
+<body>
+  <form data-calc="mortgage">
+    <label>Principal
+      <input type="number" name="principal" value="300000" min="0" data-type="money(USD)">
+    </label>
+    <label>Annual rate (%)
+      <input type="range" name="annualRate" value="6.5" min="0" max="15" step="0.125" data-type="percent">
+      <output name="annualRate" data-format="percent"></output>
+    </label>
+    <label>Years
+      <select name="years">
+        <option>15</option><option selected>30</option>
+      </select>
+    </label>
+    <p>Monthly payment: <output name="payment" data-format="currency"></output></p>
+    <pre data-calc-diagnostics></pre>
+  </form>
+
+  <script type="text/x-datacalc" for="mortgage">
+    monthlyRate = annualRate / 12
+    n           = years * 12
+    payment     = principal * monthlyRate / (1 - (1 + monthlyRate) ** -n)
+  </script>
+
+  <script type="module">
+    import { mountDocument } from '../src/index.ts';
+    mountDocument();
+  </script>
+</body>
+</html>

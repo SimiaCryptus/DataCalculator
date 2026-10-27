@@ -5,3 +5,4 @@ reports/
 .idea/
 *.tsbuildinfo
 public/vendor/
+package-lock.json

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DataCalculator · harness</title>
+    <script>
+      (() => {
+        let t = null;
+        try {
+          t = localStorage.getItem('datacalc-harness:theme');
+        } catch {
+          /* storage unavailable */
+        }
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+      })();
+    </script>
+    <link rel="stylesheet" href="./harness/harness.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">ƒ</span>
+        <div>
+          <h1>DataCalculator</h1>
+          <p>Test &amp; demo harness</p>
+        </div>
+      </div>
+      <div class="toolbar">
+        <label class="field-inline">
+          <span>Example</span>
+          <select id="example"></select>
+        </label>
+        <button id="reset" type="button" class="btn">Reset</button>
+        <button id="share" type="button" class="btn">Copy link</button>
+        <button id="theme" type="button" class="btn icon" aria-label="Toggle dark mode" title="Toggle theme">◐</button>
+      </div>
+    </header>
+
+    <p id="blurb" class="blurb"></p>
+
+    <main class="layout">
+      <section class="pane editor-pane" aria-label="Workbook">
+        <div class="tabs" role="tablist" id="editor-tabs" aria-label="Editor">
+          <button role="tab" data-tab="source">Source</button>
+          <button role="tab" data-tab="rows">Rows <small>JSON</small></button>
+          <button role="tab" data-tab="checks">Checks</button>
+        </div>
+        <div class="editors" id="editors"></div>
+        <div class="statusbar" id="status"></div>
+        <div class="diagnostics" id="diagnostics" aria-live="polite"></div>
+      </section>
+
+      <section class="pane output-pane" aria-label="Output">
+        <div class="tabs" role="tablist" id="panel-tabs" aria-label="Output">
+          <button role="tab" data-tab="preview">Preview</button>
+          <button role="tab" data-tab="values">Values</button>
+          <button role="tab" data-tab="checks">Checks <span class="badge" id="badge-checks"></span></button>
+          <button role="tab" data-tab="console">Console</button>
+          <button role="tab" data-tab="graph">Graph</button>
+          <button role="tab" data-tab="changes">Changes <span class="badge" id="badge-changes"></span></button>
+          <button role="tab" data-tab="canonical">Canonical</button>
+          <button role="tab" data-tab="html">HTML demos</button>
+        </div>
+        <div class="panels" id="panels"></div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="./harness/harness.ts"></script>
+  </body>
+</html>

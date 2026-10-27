@@ -18,6 +18,14 @@ coverage, build). The DOM suites (`tests/*.dom.test.ts`) run under `jsdom`.
 `scripts/preflight.mjs` runs before `npm test`, `npm run coverage` and `npm run check`. It fails with a clear
 message if a dependency is not installed or missing from `package-lock.json`. Fix that with `npm install`, then commit the lockfile.
 
+## Harness
+
+`npm run dev` serves `harness/index.html`, a browser test and demo bench that imports the library straight from `src/`.
+
+- **Editor:** source, rows (JSON) and checks, where each check is one boolean formula per line. Diagnostics are clickable and jump to their location.
+- **Output tabs:** live `mount()` preview, all values, checks and constraints, watched formulas, the dependency graph (with Mermaid export), the change-set log, and canonical text/JSON with a round-trip check.
+- **Extras:** built-in examples, share links (the workbook is encoded in the URL hash), autosave, and light and dark themes.
+
 ## Design decisions taken (log in `design-issues.md`)
 
 - **Q2:** `%` is a percent marker only when it is glued to a number and not followed by an operand. Otherwise it is modulo.

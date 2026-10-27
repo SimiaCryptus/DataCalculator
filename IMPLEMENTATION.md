@@ -13,7 +13,10 @@ This is the first working slice of `plan.md`. It is a single package whose folde
 | `src/view`     | `@datacalc/view`                | DOM-free view trees, fixed `form`/`table`/`value` vocabulary, default views (M5)                                                                                                                                                                                                                                                       |
 | `src/dom`      | `@datacalc/dom`                 | `data-calc` forms, `data-type="percent"` scaling, `<output>`/`data-bind`/`data-formula` sinks, grids, templates, attribute whitelist, `mount()`, `textContent` only                                                                                                                                                                    |
 
-Run `pnpm install && pnpm test`. For the example, run `pnpm dev` and open `/examples/mortgage.html`.
+Run `npm install && npm test`, or `npm run check` for the full gate (deps, format, lint, typecheck, tests with
+coverage, build). The DOM suites (`tests/*.dom.test.ts`) run under `jsdom`.
+`scripts/preflight.mjs` runs before `npm test`, `npm run coverage` and `npm run check`. It fails with a clear
+message if a dependency is not installed or missing from `package-lock.json`. Fix that with `npm install`, then commit the lockfile.
 
 ## Design decisions taken (log in `design-issues.md`)
 

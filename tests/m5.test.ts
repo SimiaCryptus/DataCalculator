@@ -35,7 +35,8 @@ describe('view trees', () => {
     expect(diagnostics).toEqual([]);
     expect(t.fields.map((f) => f.display)).toEqual(['300000', '6.5', '30']);
     expect(t.fields[1]).toMatchObject({ control: 'number', min: 0, max: 30 });
-    expect(t.outputs[0]).toMatchObject({ path: 'payment', format: undefined });
+    expect(t.outputs[0]).toMatchObject({ path: 'payment' });
+    expect(t.outputs[0]!.format).toBeUndefined();
     expect(t.outputs[1]!.value).toBe(360);
     expect(t.fields[0]).toMatchObject({ name: 'principal' });
   });

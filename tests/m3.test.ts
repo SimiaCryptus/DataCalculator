@@ -72,8 +72,8 @@ describe('canonical JSON', () => {
 
   it('round-trips losslessly, including overrides, drafts and opaque ids', () => {
     const j = edited().toJSON();
-    expect(j.sheets!['OrderLines']!.rows![0]).toMatchObject({ _id: '#1', order: 'A-1' });
-    expect(j.sheets!['Orders']!.overrides).toEqual({ 'A-1': { discount: 2 } });
+    expect(j.sheets!.OrderLines!.rows![0]).toMatchObject({ _id: '#1', order: 'A-1' });
+    expect(j.sheets!.Orders!.overrides).toEqual({ 'A-1': { discount: 2 } });
     const wb2 = load(j);
     expect(wb2.diagnostics.filter((d) => d.severity === 'error')).toEqual([]);
     expect(wb2.toJSON()).toEqual(j);
@@ -86,8 +86,8 @@ describe('canonical JSON', () => {
 
   it('keeps formulas as canonical source text', () => {
     const j = load(INVOICE).toJSON();
-    expect(j.sheets!['Orders']!.columns['subtotal']).toEqual({ formula: 'SUM(lines.total)' });
-    expect(j.sheets!['Customers']!.columns['discount']).toEqual({ type: 'percent', default: '0%' });
+    expect(j.sheets!.Orders!.columns.subtotal).toEqual({ formula: 'SUM(lines.total)' });
+    expect(j.sheets!.Customers!.columns.discount).toEqual({ type: 'percent', default: '0%' });
     expect(j.constraints).toEqual(['grandTotal >= 0']);
     expect(j.views).toEqual(['view value(grandTotal)']);
   });

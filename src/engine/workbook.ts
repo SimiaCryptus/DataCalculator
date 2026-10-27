@@ -6,6 +6,7 @@ import {
   isRef,
   ref,
   suggest,
+  textOf,
   type Diagnostic,
   type ErrorValue,
   type RefValue,
@@ -136,7 +137,11 @@ interface FormulaInfo {
   sheet?: string;
 }
 
-class LimitHit {}
+class LimitHit extends Error {
+  constructor() {
+    super('Evaluation step budget exhausted');
+  }
+}
 
 const PATH = /^([A-Za-z_]\w*)(?:\[\s*(?:"((?:[^"\\]|\\.)*)"|'([^']*)'|([^\]"']+?))\s*\])?(?:\.([A-Za-z_]\w*))?$/;
 
@@ -148,7 +153,8 @@ function parsePath(path: string): { name: string; key?: string; col?: string } {
 }
 
 function mapEqual(a: Map<string, Value> | undefined, b: Map<string, Value>): boolean {
-  if (!a || a.size !== b.size) return false;
+  if (a === undefined) return false;
+  if (a.size !== b.size) return false;
   for (const [k, v] of b) {
     const o = a.get(k);
     if (o === undefined || !deepEqual(o, v)) return false;
@@ -551,7 +557,7 @@ export class Workbook {
     if (callee.t === 'mem' && (callee.name === 'where' || callee.name === 'map')) {
       const o = this.infer(callee.o, c);
       const lam = e.args[0];
-      if (!lam || lam.t !== 'lambda' || e.args.length !== 1)
+      if (lam?.t !== 'lambda' || e.args.length !== 1)
         throw this.rerr(`.${callee.name}() expects one lambda, e.g. x => x.price > 10`, 'DC2022-method');
       const el: ST = o.k === 'rows' ? { k: 'row', sheet: o.sheet } : S;
       const body = this.infer(lam.body, { ...c, locals: new Map(c.locals).set(lam.param, el) });
@@ -683,7 +689,7 @@ export class Workbook {
     if (!sh.ids.has(id)) return err('NotFound', `${sheet} row "${id}" not found`);
     const ov = sh.overrides.get(c)?.get(id);
     if (ov !== undefined) return ov;
-    if (this.active && this.active.sheet === sheet && this.active.col === c) return this.activeCell(id);
+    if (this.active?.sheet === sheet && this.active.col === c) return this.activeCell(id);
     const v = sh.data.get(c)?.get(id);
     if (v === undefined) return null;
     const col = sh.columns.get(c)!;
@@ -766,13 +772,20 @@ export class Workbook {
     const p = e.pred;
     if (p.t !== 'bin' || p.op !== '==') return undefined;
     const side = p.l.t === 'this' ? p.r : p.r.t === 'this' ? p.l : undefined;
-    if (!side || side.t !== 'id' || env.locals?.has(side.name)) return undefined;
+    const name = side ? this.candidateColumn(side, env) : undefined;
+    if (name === undefined) return undefined;
     const sheet = e.o.name;
-    const col = this.sheets.get(sheet)!.columns.get(side.name);
+    const col = this.sheets.get(sheet)!.columns.get(name);
     if (!col?.stored || col.refTarget !== env.sheet) return undefined;
     const idx = this.index(sheet, col.name, col.refTarget);
     if (!idx) return undefined;
     return (idx.get(env.row) ?? []).map((id) => ref(sheet, id));
+  }
+  /** The candidate column named by `col` or `it.col` in an index-eligible predicate (§7.3, §8.5). */
+  private candidateColumn(x: Expr, env: Env): string | undefined {
+    if (x.t === 'id') return env.locals?.has(x.name) ? undefined : x.name;
+    if (x.t === 'mem' && x.o.t === 'it') return x.name;
+    return undefined;
   }
 
   private index(sheet: string, col: string, targetName: string): Map<string, string[]> | undefined {
@@ -911,8 +924,7 @@ export class Workbook {
       return l === null ? (r === (op === '||') ? r : null) : r;
     }
     if (op === '??') {
-      const l = this.ev(le, env);
-      return l === null ? this.ev(re, env) : l;
+      return this.ev(le, env) ?? this.ev(re, env);
     }
     const l = this.ev(le, env),
       r = this.ev(re, env);
@@ -957,7 +969,7 @@ export class Workbook {
       if (isError(coll)) return coll;
       if (!Array.isArray(coll)) return tm(`.${callee.name}() needs a collection`);
       const lam = e.args[0];
-      if (!lam || lam.t !== 'lambda') return tm('Expected a lambda');
+      if (lam?.t !== 'lambda') return tm('Expected a lambda');
       const out: Value[] = [];
       for (const el of coll as Value[]) {
         const v = this.ev(lam.body, { ...env, locals: new Map(env.locals ?? []).set(lam.param, el) });
@@ -1051,8 +1063,9 @@ export class Workbook {
         if (isError(coll)) return coll;
         if (isError(key)) return key;
         if (!Array.isArray(coll)) return tm('LOOKUP needs a sheet');
-        const hit = (coll as Value[]).find((x) => isRef(x) && x.id === String(key));
-        return hit ?? err('NotFound', `No row with key "${String(key)}"`);
+        const k = textOf(key);
+        const hit = (coll as Value[]).find((x) => isRef(x) && x.id === k);
+        return hit ?? err('NotFound', `No row with key "${k}"`);
       }
     }
     const impl = STDLIB[fn];
@@ -1073,7 +1086,7 @@ export class Workbook {
     if (sh.keyCol) {
       const k = row[sh.keyCol];
       if (k === undefined || k === null || k === '') throw new Error(`Row needs key "${sh.keyCol}"`);
-      id = String(k);
+      id = textOf(k);
     } else {
       const given = row._id;
       if (typeof given === 'string') {

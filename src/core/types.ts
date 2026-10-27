@@ -66,6 +66,21 @@ function kindOf(v: unknown): unknown {
 }
 export const isError = (v: unknown): v is ErrorValue => kindOf(v) === 'error';
 export const isRef = (v: unknown): v is RefValue => kindOf(v) === 'ref';
+/** Plain text for a host or model value; never "[object Object]". */
+export function textOf(v: unknown): string {
+  if (typeof v === 'string') return v;
+  if (typeof v === 'number' || typeof v === 'boolean' || typeof v === 'bigint') return String(v);
+  if (v === null || v === undefined) return '';
+  if (isRef(v)) return v.id;
+  if (isError(v)) return v.raw ?? `#${v.code}`;
+  try {
+    // JSON.stringify is typed as returning string, but yields undefined for functions and symbols.
+    const s: unknown = JSON.stringify(v);
+    return typeof s === 'string' ? s : typeof v;
+  } catch {
+    return typeof v;
+  }
+}
 
 export function deepEqual(a: Value, b: Value): boolean {
   if (a === b) return true;

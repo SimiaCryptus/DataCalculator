@@ -31,6 +31,7 @@ const { values: args } = parseArgs({
 
 /** @type {{ name: string; cmd: string; fix?: string }[]} */
 const ALL_STEPS = [
+  { name: 'deps', cmd: 'node scripts/preflight.mjs', fix: 'npm install' },
   { name: 'format', cmd: 'prettier --check .', fix: 'npm run format' },
   { name: 'lint', cmd: 'eslint . --max-warnings=0', fix: 'npm run lint:fix' },
   { name: 'typecheck', cmd: 'tsc -p tsconfig.json --noEmit --pretty' },
@@ -210,7 +211,7 @@ if (isGitHub) {
       .join('\n\n');
     appendFileSync(
       summaryFile,
-      `## @markdown2/core quality report\n\n| Step | Result | Time |\n| --- | --- | --- |\n${rows}\n\n${details}\n`,
+      `## datacalc quality report\n\n| Step | Result | Time |\n| --- | --- | --- |\n${rows}\n\n${details}\n`,
     );
   }
 }

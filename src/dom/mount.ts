@@ -256,7 +256,7 @@ function rowsFor(root: ParentNode, name: string | null): { opts: LoadOptions; er
   for (const s of Array.from(root.querySelectorAll('script[type="application/json"][data-calc-rows]'))) {
     if (s.getAttribute('for') !== name) continue;
     try {
-      const j = JSON.parse(s.textContent ?? '') as unknown;
+      const j = JSON.parse(s.textContent) as unknown;
       if (typeof j !== 'object' || j === null || Array.isArray(j)) {
         errors.push('data-calc-rows must hold an object of sheet → rows');
         continue;
@@ -287,7 +287,7 @@ export function mountDocument(root: ParentNode = document): Mounted[] {
   const formulasFor = (name: string | null): string =>
     scripts
       .filter((s) => s.getAttribute('for') === name)
-      .map((s) => s.textContent ?? '')
+      .map((s) => s.textContent)
       .join('\n');
   const report = (m: Mounted, errors: string[]): Mounted => {
     if (errors.length) {
@@ -311,7 +311,9 @@ export function mountDocument(root: ParentNode = document): Mounted[] {
     const m = mount(wb, el);
     return {
       workbook: wb,
-      update: m.update,
+      update() {
+        m.update();
+      },
       destroy() {
         m.destroy();
         wb.dispose();

@@ -103,7 +103,9 @@ function button(doc: Document, text: string): HTMLButtonElement {
 function renderForm(wb: Workbook, decl: Extract<ViewDecl, { kind: 'form' }>, doc: Document, opts: MountOptions): Part {
   const root = doc.createElement('form');
   root.className = 'dc-form';
-  root.addEventListener('submit', (e) => { e.preventDefault(); });
+  root.addEventListener('submit', (e) => {
+    e.preventDefault();
+  });
   const built = buildView(wb, decl);
   const initial = built.tree as FormTree;
   const controls = new Map<string, { ctl: Ctl; msg: HTMLElement }>();
@@ -232,7 +234,11 @@ export function renderTable(
           setSafeAttr(ctl, 'data-dc-col', String(ci));
           setSafeAttr(ctl, 'aria-invalid', cell.issues.length ? 'true' : null);
           setSafeAttr(ctl, 'data-error', cell.issues.length ? cell.issues.join('; ') : null);
-          ctl.addEventListener('change', () => { guard(() => { wb.set(target, fromDisplay(col.type, readCtl(ctl))); }); });
+          ctl.addEventListener('change', () => {
+            guard(() => {
+              wb.set(target, fromDisplay(col.type, readCtl(ctl)));
+            });
+          });
           td.append(ctl);
         } else {
           const span = doc.createElement('span');
@@ -243,10 +249,15 @@ export function renderTable(
           setSafeAttr(td, 'data-overridden', 'true');
           const f = doc.createElement('small');
           f.className = 'dc-formula';
-          f.textContent = ` formula: ${formatValue(cell.formulaValue ?? null, col.format, col.currency ? { currency: col.currency } : {})} `;
+          const cur = col.currency ? { currency: col.currency } : {};
+          f.textContent = ` formula: ${formatValue(cell.formulaValue ?? null, col.format, cur)} `;
           const clr = button(doc, 'Clear');
           setSafeAttr(clr, 'aria-label', `Clear override of ${col.label}, row ${row.id}`);
-          clr.addEventListener('click', () => { guard(() => { wb.set(cellPath(tree.sheet, row.id, col.path), null); }); });
+          clr.addEventListener('click', () => {
+            guard(() => {
+              wb.set(cellPath(tree.sheet, row.id, col.path), null);
+            });
+          });
           td.append(f, clr);
         }
         tr.append(td);
@@ -254,7 +265,11 @@ export function renderTable(
       const act = doc.createElement('td');
       const del = button(doc, 'Remove');
       setSafeAttr(del, 'aria-label', `Remove row ${row.id}`);
-      del.addEventListener('click', () => { guard(() => { wb.removeRow(tree.sheet, row.id); }); });
+      del.addEventListener('click', () => {
+        guard(() => {
+          wb.removeRow(tree.sheet, row.id);
+        });
+      });
       act.append(del);
       tr.append(act);
       tbody.append(tr);
@@ -284,7 +299,8 @@ export function renderTable(
       newInputs.push([f, ctl]);
     }
     const add = button(doc, 'Add row');
-    add.addEventListener('click', () => { guard(() => {
+    add.addEventListener('click', () => {
+      guard(() => {
         const row: Record<string, unknown> = {};
         for (const [f, c] of newInputs) {
           const v = fromDisplay(f.type, readCtl(c));
@@ -292,8 +308,8 @@ export function renderTable(
         }
         wb.addRow(tree.sheet, row);
         for (const [, c] of newInputs) writeCtl(c, '', null);
-      }); },
-    );
+      });
+    });
     td.append(add);
     tr.append(td);
     tfoot.append(tr);

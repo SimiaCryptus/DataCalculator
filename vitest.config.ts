@@ -4,7 +4,7 @@ const isCI = Boolean(process.env.CI);
 
 export default defineConfig({
   test: {
-    include: ['src/**/*.{test,spec}.ts', 'test/**/*.{test,spec}.ts'],
+    include: ['src/**/*.{test,spec}.ts', 'test/**/*.{test,spec}.ts', 'tests/**/*.{test,spec}.ts'],
     // Run everything; never bail on the first failure.
     bail: 0,
     reporters: isCI ? ['default', 'junit', 'github-actions'] : ['default'],

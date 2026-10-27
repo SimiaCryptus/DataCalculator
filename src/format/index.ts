@@ -7,7 +7,7 @@ export interface FormatOptions {
 
 /** Display formatting only. Never feeds back into values (§9.4). The only Intl user. */
 export function formatValue(v: Value, fmt?: string, opts: FormatOptions = {}): string {
-  if (v === null || v === undefined) return '';
+  if (v === null) return '';
   if (isError(v)) return `#${v.code}`;
   if (isRef(v)) return v.id;
   if (typeof v === 'number') {

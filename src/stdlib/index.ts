@@ -1,4 +1,4 @@
-import { deepEqual, err, isError, type ErrorValue, type Value } from '../core/types';
+import { deepEqual, err, isError, textOf, type ErrorValue, type Value } from '../core/types';
 
 export type Fn = (args: Value[]) => Value;
 
@@ -40,7 +40,7 @@ export const CANONICAL: Record<string, string> = Object.fromEntries(
 export const FUNCTIONS = new Set(Object.keys(CANONICAL));
 
 const tm = (m: string): ErrorValue => err('TypeMismatch', m);
-const firstErr = (xs: readonly Value[]): ErrorValue | undefined => xs.find(isError) as ErrorValue | undefined;
+const firstErr = (xs: readonly Value[]): ErrorValue | undefined => xs.find(isError);
 
 function flat(args: readonly Value[]): Value[] {
   const out: Value[] = [];
@@ -125,12 +125,12 @@ export const STDLIB: Record<string, Fn> = {
   CONCAT: (a) => {
     const xs = flat(a);
     const e = firstErr(xs);
-    return e ?? xs.map((x) => (x === null ? '' : String(x))).join('');
+    return e ?? xs.map((x) => textOf(x)).join('');
   },
   UPPER: text((s) => s.toUpperCase()),
   LOWER: text((s) => s.toLowerCase()),
   TRIM: text((s) => s.trim()),
-  LEN: text((s) => [...s].length),
+  LEN: text((s) => Array.from(s).length),
   NOT: (a) => {
     const v = a[0];
     if (isError(v)) return v;

@@ -131,7 +131,7 @@ export function lex(src: string): Token[] {
       let out = '';
       for (;;) {
         const ch = src[i];
-        if (ch === undefined || ch === '\n') fail('Unterminated string', start, 'DC1004-unterminated-string');
+        if (ch === undefined || ch === '\n') return fail('Unterminated string', start, 'DC1004-unterminated-string');
         if (ch === c) {
           i++;
           break;

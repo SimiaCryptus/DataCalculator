@@ -1,4 +1,4 @@
-import { DcError, type Diagnostic } from '../core/types';
+import { DcError, textOf, type Diagnostic } from '../core/types';
 import { formatExpr } from '../language/format';
 import { parseExpr } from '../language/parser';
 
@@ -99,7 +99,7 @@ export function jsonToSource(json: CanonicalJson): FromJson {
     return { source: '', rows: {}, overrides: [], diagnostics };
   }
   if (typeof json.datacalc !== 'string' || !json.datacalc.startsWith('1.'))
-    bad(`Unsupported datacalc version "${String(json.datacalc)}"`);
+    bad(`Unsupported datacalc version "${textOf(json.datacalc)}"`);
 
   const lines: string[] = [];
   const rows: FromJson['rows'] = {};
@@ -136,7 +136,8 @@ export function jsonToSource(json: CanonicalJson): FromJson {
       members.push(`  ${c.key === true ? 'key ' : ''}${cn}${t}${rhs}${o}`);
     }
     lines.push(`sheet ${sn}${ord ? ` ordered by ${ord}` : ''} {\n${members.join('\n')}\n}`);
-    const r = sh.rows;
+    // Untrusted input: the declared type says array-or-undefined, but anything may arrive.
+    const r: unknown = sh.rows;
     if (Array.isArray(r)) rows[sn] = r.filter(isObj);
     else if (r !== undefined) bad(`sheet ${sn}: rows must be an array`);
     const ov = sh.overrides;

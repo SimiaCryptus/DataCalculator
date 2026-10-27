@@ -68,10 +68,15 @@ sheet Employees {
   key id: string
   manager: ref Employees?
   depth = (manager?.depth ?? -1) + 1
-  reports = COUNT(Employees[manager == this])
+  reports = COUNT(Employees[it.manager == this])
 }`;
   const wb = () =>
     load(SRC, { rows: { Employees: [{ id: 'a' }, { id: 'b', manager: 'a' }, { id: 'c', manager: 'b' }] } });
+  it('requires it. or this. in a predicate over its own sheet', () => {
+    const w = load(SRC.replace('it.manager', 'manager'));
+    const d = w.diagnostics.find((x) => x.code === 'DC2041-ambiguous-name');
+    expect(d?.suggestions).toEqual(['it.manager', 'this.manager']);
+  });
 
   it('computes depth through the data', () => {
     const w = wb();

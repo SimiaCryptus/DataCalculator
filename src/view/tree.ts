@@ -108,7 +108,7 @@ const isPercent = (type?: string): boolean => /^percent\b/.test(baseType(type));
 export function controlFor(type?: string): ControlKind {
   const t = baseType(type);
   if (t === 'boolean') return 'checkbox';
-  if (t.startsWith("enum(")) return 'select';
+  if (t.startsWith('enum(')) return 'select';
   if (/^ref\s/.test(t)) return 'ref';
   if (isNumericType(t)) return 'number';
   if (t === 'date') return 'date';

@@ -6,7 +6,7 @@ describe('plain HTML binding', () => {
   it('binds controls and outputs, scaling percent inputs', () => {
     document.body.innerHTML = `
       <form data-calc="m">
-        <input type="number" name="principal" value="300000" data-type="money(USD)">
+         <input type="text" inputmode="decimal" name="principal" value="300000" data-type="money(USD)">
         <input type="range" name="annualRate" value="6.5" min="0" max="15" step="0.125" data-type="percent">
         <select name="years"><option>15</option><option selected>30</option></select>
         <output name="payment" data-format="0.00"></output>

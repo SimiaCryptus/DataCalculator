@@ -55,6 +55,9 @@ function readControls(els: Control[], type: string): unknown {
   const el = radios.length ? radios.find((r) => r.checked) : els[0];
   if (!el) return null;
   if (el instanceof HTMLInputElement && el.type === 'checkbox') return el.checked;
+  // Browsers sanitize unparseable number input to "", flagging it only through validity.badInput.
+  // Surface that as InvalidInput instead of silently treating it as blank (§5.8).
+  if (el instanceof HTMLInputElement && el.validity.badInput) return err('InvalidInput', 'Not a valid number');
   const raw = el.value;
   if (isNumericType(type)) {
     if (raw.trim() === '') return null;

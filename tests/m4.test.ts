@@ -11,15 +11,20 @@ sheet Ledger ordered by date {
 `;
 
 describe('ordered sheets', () => {
-  const ledger = () => load(LEDGER, { rows: { Ledger: [
-    { date: '2024-03-01', amount: 10 },
-    { date: '2024-01-01', amount: 5 },
-    { date: '2024-02-01', amount: -3 },
-  ] } });
+  const ledger = () =>
+    load(LEDGER, {
+      rows: {
+        Ledger: [
+          { date: '2024-03-01', amount: 10 },
+          { date: '2024-01-01', amount: 5 },
+          { date: '2024-02-01', amount: -3 },
+        ],
+      },
+    });
 
   it('computes running balances in declared order', () => {
     const wb = ledger();
-    expect(wb.diagnostics.filter(d => d.severity === 'error')).toEqual([]);
+    expect(wb.diagnostics.filter((d) => d.severity === 'error')).toEqual([]);
     expect(wb.get('Ledger.balance')).toEqual([105, 102, 112]);
     expect(wb.get('Ledger["#1"].balance')).toBe(112);
   });
@@ -40,18 +45,20 @@ describe('ordered sheets', () => {
 
   it('rejects prev on an unordered sheet', () => {
     const wb = load('sheet T {\n  a: number\n  b = prev?.a\n}');
-    expect(wb.diagnostics.some(d => d.code === 'DC2012-prev')).toBe(true);
+    expect(wb.diagnostics.some((d) => d.code === 'DC2012-prev')).toBe(true);
   });
 
   it('detects prev/next loops at instance level', () => {
-    const wb = load('sheet T ordered by k {\n  k: number\n  x = (prev?.x ?? 0) + (next?.x ?? 0) + 1\n}', { rows: { T: [{ k: 1 }, { k: 2 }] } });
+    const wb = load('sheet T ordered by k {\n  k: number\n  x = (prev?.x ?? 0) + (next?.x ?? 0) + 1\n}', {
+      rows: { T: [{ k: 1 }, { k: 2 }] },
+    });
     const v = wb.get('T["#1"].x');
     expect(isError(v) && v.code).toBe('CycleDetected');
   });
 
   it('still rejects a true self-cycle', () => {
     const wb = load('sheet T ordered by k {\n  k: number\n  y = this.y + 1\n}');
-    expect(wb.diagnostics.some(d => d.code === 'DC3001-cycle')).toBe(true);
+    expect(wb.diagnostics.some((d) => d.code === 'DC3001-cycle')).toBe(true);
   });
 });
 
@@ -63,11 +70,12 @@ sheet Employees {
   depth = (manager?.depth ?? -1) + 1
   reports = COUNT(Employees[manager == this])
 }`;
-  const wb = () => load(SRC, { rows: { Employees: [{ id: 'a' }, { id: 'b', manager: 'a' }, { id: 'c', manager: 'b' }] } });
+  const wb = () =>
+    load(SRC, { rows: { Employees: [{ id: 'a' }, { id: 'b', manager: 'a' }, { id: 'c', manager: 'b' }] } });
 
   it('computes depth through the data', () => {
     const w = wb();
-    expect(w.diagnostics.filter(d => d.severity === 'error')).toEqual([]);
+    expect(w.diagnostics.filter((d) => d.severity === 'error')).toEqual([]);
     expect(w.get('Employees.depth')).toEqual([0, 1, 2]);
     expect(w.get('Employees.reports')).toEqual([1, 1, 0]);
   });

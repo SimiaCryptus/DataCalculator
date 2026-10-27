@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { DcError, formatExpr, lex, parseExpr } from '../src';
 
 const code = (f: () => unknown): string | undefined => {
-  try { f(); } catch (e) { if (e instanceof DcError) return e.diagnostic.code; throw e; }
+  try {
+    f();
+  } catch (e) {
+    if (e instanceof DcError) return e.diagnostic.code;
+    throw e;
+  }
   return undefined;
 };
 

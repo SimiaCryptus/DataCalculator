@@ -2,16 +2,16 @@
 
 This is the first working slice of `plan.md`. It is a single package whose folders mirror the planned packages:
 
-| Folder | Planned package | Status |
-|---|---|---|
-| `src/core` | `@datacalc/core` | Value, error and diagnostic types; deep equality; "did you mean" |
-| `src/language` | `@datacalc/language` | Lexer with forbidden-token rejection, Pratt parser, closed alias set, canonical formatter |
-| `src/syntax` | `@datacalc/syntax` | Statements: `input`, params, `sheet` (key/ref/stored/computed/opts), `constraint`, `view`, `variable`, `goal`; canonical printer; canonical JSON ↔ text (M3) |
-| `src/stdlib` | `@datacalc/stdlib` | Aggregates, math, text, `PMT`, `FIRST`/`ONE`/`UNIQUE`; lazy forms in the evaluator |
-| `src/engine` | `@datacalc/engine` (+ analyzer) | Scope rules (incl. DC2041 ambiguity error), static dependency graph, cycle paths, incremental recalculation with early cutoff and batching, refs, reverse relations, `NotFound`, overrides, `InvalidInput`, step budget, ordered sheets with `prev`/`next`, self-ref hierarchies with instance-level `CycleDetected`, relation indexes |
-| `src/format` | `@datacalc/format` | Display formatting (only `Intl` user) |
-| `src/view` | `@datacalc/view` | DOM-free view trees, fixed `form`/`table`/`value` vocabulary, default views (M5) |
-| `src/dom` | `@datacalc/dom` | `data-calc` forms, `data-type="percent"` scaling, `<output>`/`data-bind`/`data-formula` sinks, grids, templates, attribute whitelist, `mount()`, `textContent` only |
+| Folder         | Planned package                 | Status                                                                                                                                                                                                                                                                                                                                 |
+| -------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/core`     | `@datacalc/core`                | Value, error and diagnostic types; deep equality; "did you mean"                                                                                                                                                                                                                                                                       |
+| `src/language` | `@datacalc/language`            | Lexer with forbidden-token rejection, Pratt parser, closed alias set, canonical formatter                                                                                                                                                                                                                                              |
+| `src/syntax`   | `@datacalc/syntax`              | Statements: `input`, params, `sheet` (key/ref/stored/computed/opts), `constraint`, `view`, `variable`, `goal`; canonical printer; canonical JSON ↔ text (M3)                                                                                                                                                                           |
+| `src/stdlib`   | `@datacalc/stdlib`              | Aggregates, math, text, `PMT`, `FIRST`/`ONE`/`UNIQUE`; lazy forms in the evaluator                                                                                                                                                                                                                                                     |
+| `src/engine`   | `@datacalc/engine` (+ analyzer) | Scope rules (incl. DC2041 ambiguity error), static dependency graph, cycle paths, incremental recalculation with early cutoff and batching, refs, reverse relations, `NotFound`, overrides, `InvalidInput`, step budget, ordered sheets with `prev`/`next`, self-ref hierarchies with instance-level `CycleDetected`, relation indexes |
+| `src/format`   | `@datacalc/format`              | Display formatting (only `Intl` user)                                                                                                                                                                                                                                                                                                  |
+| `src/view`     | `@datacalc/view`                | DOM-free view trees, fixed `form`/`table`/`value` vocabulary, default views (M5)                                                                                                                                                                                                                                                       |
+| `src/dom`      | `@datacalc/dom`                 | `data-calc` forms, `data-type="percent"` scaling, `<output>`/`data-bind`/`data-formula` sinks, grids, templates, attribute whitelist, `mount()`, `textContent` only                                                                                                                                                                    |
 
 Run `pnpm install && pnpm test`. For the example, run `pnpm dev` and open `/examples/mortgage.html`.
 
@@ -38,12 +38,12 @@ Run `pnpm install && pnpm test`. For the example, run `pnpm dev` and open `/exam
 
 - `toSource()` prints canonical text. Aliases are rewritten and inputs carry their current values. Comments are not yet preserved.
 - `toJSON()` and `load(json)` round-trip losslessly.
-   - Stored values, overrides (`sheet.overrides[id][col]`) and `InvalidInput` raw text are all preserved.
-   - Keyless sheets always emit `_id` (Q20). Loaded `#n` ids advance the id counter.
+  - Stored values, overrides (`sheet.overrides[id][col]`) and `InvalidInput` raw text are all preserved.
+  - Keyless sheets always emit `_id` (Q20). Loaded `#n` ids advance the id counter.
 - Column options are stored under `opts` as canonical expression text, or `true` for flags.
 - JSON formulas are re-parsed individually and names must be identifiers, so JSON cannot inject statements (`DC4003-bad-json`).
 - Param/sheet interleaving is not kept in JSON. JSON→JSON is stable, and text→text is stable after one pass.
-- **Q5/Q6:** ordered sheets sort by a *stored* key column (DC2013 otherwise); ties use insertion order and null keys sort last. Unordered sheets iterate in insertion order.
+- **Q5/Q6:** ordered sheets sort by a _stored_ key column (DC2013 otherwise); ties use insertion order and null keys sort last. Unordered sheets iterate in insertion order.
 - **§8.3 self-references:** a column may read itself through another row (`prev`, `next`, a self-`ref`, or a reverse relation on its own sheet). Such columns are evaluated per cell with memoisation. Reading itself through `this`, `it` or a bare name is still a static cycle.
 - **§8.5 indexes:** `Sheet[refCol == this]` uses a lazily built index. If any referring row holds a dangling or invalid ref, it falls back to a scan so the result (including `NotFound`) is identical.
 - Performance diagnostics for non-indexable predicates on large sheets. `LOOKUP` still scans.

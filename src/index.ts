@@ -4,11 +4,25 @@ export { parseExpr, type Expr } from './language/parser';
 export { formatExpr } from './language/format';
 export { parseSource, type Decl } from './syntax/statements';
 export { printSource, valueLiteral } from './syntax/printer';
-export { jsonToSource, type CanonicalJson, type CanonicalSheet, type CanonicalColumn, type CanonicalParam } from './syntax/json';
+export {
+  jsonToSource,
+  type CanonicalJson,
+  type CanonicalSheet,
+  type CanonicalColumn,
+  type CanonicalParam,
+} from './syntax/json';
 export { STDLIB, FUNCTIONS } from './stdlib';
 export {
-   load, Workbook, DEFAULT_LIMITS, type LoadOptions, type ChangeSet, type Limits,
-   type WorkbookSchema, type SchemaParam, type SchemaSheet, type SchemaColumn,
+  load,
+  Workbook,
+  DEFAULT_LIMITS,
+  type LoadOptions,
+  type ChangeSet,
+  type Limits,
+  type WorkbookSchema,
+  type SchemaParam,
+  type SchemaSheet,
+  type SchemaColumn,
 } from './engine/workbook';
 export { coerce } from './engine/coerce';
 export { formatValue } from './format';

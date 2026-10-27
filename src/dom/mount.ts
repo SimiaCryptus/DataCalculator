@@ -13,10 +13,14 @@ const IDENT = /^[A-Za-z_]\w*$/;
 /** data-type is spliced into generated source, so it must look like a type and nothing more. */
 const SAFE_TYPE = /^[A-Za-z_][\w ,()?]*$/;
 
-const splitList = (s: string | null): string[] => (s ?? '').split(',').map(x => x.trim()).filter(Boolean);
+const splitList = (s: string | null): string[] =>
+  (s ?? '')
+    .split(',')
+    .map((x) => x.trim())
+    .filter(Boolean);
 
 function controlType(el: Control): string {
-  const dt = el.dataset['type'];
+  const dt = el.dataset.type;
   if (dt && SAFE_TYPE.test(dt)) return dt;
   if (el instanceof HTMLInputElement) {
     if (el.type === 'checkbox') return 'boolean';
@@ -24,7 +28,7 @@ function controlType(el: Control): string {
     return 'string';
   }
   if (el instanceof HTMLSelectElement) {
-    return [...el.options].every(o => o.value.trim() !== '' && !Number.isNaN(Number(o.value))) ? 'number' : 'string';
+    return [...el.options].every((o) => o.value.trim() !== '' && !Number.isNaN(Number(o.value))) ? 'number' : 'string';
   }
   return 'string';
 }
@@ -48,15 +52,15 @@ function constraintOpts(el: Control, type: string): string {
 
 function readControls(els: Control[], type: string): unknown {
   const radios = els.filter((e): e is HTMLInputElement => e instanceof HTMLInputElement && e.type === 'radio');
-  const el = radios.length ? radios.find(r => r.checked) : els[0];
+  const el = radios.length ? radios.find((r) => r.checked) : els[0];
   if (!el) return null;
   if (el instanceof HTMLInputElement && el.type === 'checkbox') return el.checked;
   const raw = el.value;
   if (isNumericType(type)) {
     if (raw.trim() === '') return null;
     const n = Number(raw);
-    if (Number.isNaN(n)) return raw;              // becomes InvalidInput(raw)
-    return type.trim().startsWith('percent') ? n / 100 : n;  // display scale → fraction (§9.2)
+    if (Number.isNaN(n)) return raw; // becomes InvalidInput(raw)
+    return type.trim().startsWith('percent') ? n / 100 : n; // display scale → fraction (§9.2)
   }
   return raw;
 }
@@ -65,7 +69,10 @@ function readControls(els: Control[], type: string): unknown {
 function bindTemplate(wb: ReturnType<typeof load>, tpl: HTMLTemplateElement): { update(): void; destroy(): void } {
   let nodes: Node[] = [];
   const expr = tpl.getAttribute('data-calc-each') ?? '';
-  const clear = (): void => { for (const n of nodes) n.parentNode?.removeChild(n); nodes = []; };
+  const clear = (): void => {
+    for (const n of nodes) n.parentNode?.removeChild(n);
+    nodes = [];
+  };
   const update = (): void => {
     clear();
     const doc = tpl.ownerDocument;
@@ -80,11 +87,15 @@ function bindTemplate(wb: ReturnType<typeof load>, tpl: HTMLTemplateElement): { 
       for (const r of coll as Value[]) {
         if (!isRef(r)) continue;
         const clone = tpl.content.cloneNode(true) as DocumentFragment;
-        clone.querySelectorAll<HTMLElement>('[data-bind]').forEach(el => {
+        clone.querySelectorAll<HTMLElement>('[data-bind]').forEach((el) => {
           const path = el.getAttribute('data-bind') ?? '';
           let v: Value;
-          try { v = readPath(wb, r.sheet, r.id, path); } catch (e) { v = err('NotFound', (e as Error).message); }
-          show(el, v, { format: el.dataset['format'], currency: el.dataset['currency'] });
+          try {
+            v = readPath(wb, r.sheet, r.id, path);
+          } catch (e) {
+            v = err('NotFound', (e as Error).message);
+          }
+          show(el, v, { format: el.dataset.format, currency: el.dataset.currency });
         });
         nodes.push(...Array.from(clone.childNodes));
         frag.append(clone);
@@ -99,15 +110,18 @@ function bindTemplate(wb: ReturnType<typeof load>, tpl: HTMLTemplateElement): { 
 export function mountForm(form: HTMLFormElement, formulas: string, opts: LoadOptions = {}): Mounted {
   const controls = new Map<string, { els: Control[]; type: string }>();
   for (const el of Array.from(form.elements)) {
-    if (!(el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement)) continue;
+    if (!(el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement))
+      continue;
     if (!IDENT.test(el.name)) continue;
     if (el instanceof HTMLInputElement && ['submit', 'button', 'reset', 'image'].includes(el.type)) continue;
     const entry = controls.get(el.name);
-    if (entry) entry.els.push(el); else controls.set(el.name, { els: [el], type: controlType(el) });
+    if (entry) entry.els.push(el);
+    else controls.set(el.name, { els: [el], type: controlType(el) });
   }
 
   let src = '';
-  for (const [name, { type, els }] of controls) src += `input ${name}: ${type} = null${constraintOpts(els[0]!, type)}\n`;
+  for (const [name, { type, els }] of controls)
+    src += `input ${name}: ${type} = null${constraintOpts(els[0]!, type)}\n`;
   const inline: [Element, string][] = [];
   form.querySelectorAll('[data-formula]').forEach((el, i) => {
     const name = `__inline${i}`;
@@ -117,10 +131,12 @@ export function mountForm(form: HTMLFormElement, formulas: string, opts: LoadOpt
   src += formulas;
 
   const wb = load(src, opts);
-  wb.batch(() => { for (const [name, { els, type }] of controls) wb.set(name, readControls(els, type)); });
+  wb.batch(() => {
+    for (const [name, { els, type }] of controls) wb.set(name, readControls(els, type));
+  });
 
   const sinks: [HTMLElement, string][] = [];
-  form.querySelectorAll<HTMLElement>('output[name], [data-bind]').forEach(el => {
+  form.querySelectorAll<HTMLElement>('output[name], [data-bind]').forEach((el) => {
     const name = el.getAttribute('data-bind') ?? el.getAttribute('name');
     if (name) sinks.push([el, name]);
   });
@@ -128,34 +144,62 @@ export function mountForm(form: HTMLFormElement, formulas: string, opts: LoadOpt
 
   const bindErrors: string[] = [];
   const attrSinks: [HTMLElement, string, string][] = [];
-  form.querySelectorAll<HTMLElement>('[data-bind-attr]').forEach(el => {
+  form.querySelectorAll<HTMLElement>('[data-bind-attr]').forEach((el) => {
     for (const part of splitList(el.getAttribute('data-bind-attr'))) {
-      const [a, n] = part.split(':').map(s => s.trim());
-      if (!a || !n) { bindErrors.push(`data-bind-attr: malformed entry "${part}"`); continue; }
-      if (!isSafeAttr(a)) { bindErrors.push(`data-bind-attr: "${a}" cannot be bound to model values`); continue; }
+      const [a, n] = part.split(':').map((s) => s.trim());
+      if (!a || !n) {
+        bindErrors.push(`data-bind-attr: malformed entry "${part}"`);
+        continue;
+      }
+      if (!isSafeAttr(a)) {
+        bindErrors.push(`data-bind-attr: "${a}" cannot be bound to model values`);
+        continue;
+      }
       attrSinks.push([el, a, n]);
     }
   });
 
   const parts: { update(): void; destroy?(): void; diagnostics?: Part['diagnostics'] }[] = [];
-  form.querySelectorAll<HTMLTableElement>('table[data-calc-sheet]').forEach(t => {
+  form.querySelectorAll<HTMLTableElement>('table[data-calc-sheet]').forEach((t) => {
     const ed = t.getAttribute('data-editable');
-    parts.push(renderTable(wb, { kind: 'table', sheet: t.getAttribute('data-calc-sheet') ?? '', columns: splitList(t.getAttribute('data-columns')) },
-      form.ownerDocument, { into: t, ...(ed !== null ? { editable: new Set(splitList(ed)) } : {}) }));
+    parts.push(
+      renderTable(
+        wb,
+        {
+          kind: 'table',
+          sheet: t.getAttribute('data-calc-sheet') ?? '',
+          columns: splitList(t.getAttribute('data-columns')),
+        },
+        form.ownerDocument,
+        { into: t, ...(ed !== null ? { editable: new Set(splitList(ed)) } : {}) },
+      ),
+    );
   });
-  form.querySelectorAll<HTMLTemplateElement>('template[data-calc-each]').forEach(t => parts.push(bindTemplate(wb, t)));
+  form
+    .querySelectorAll<HTMLTemplateElement>('template[data-calc-each]')
+    .forEach((t) => parts.push(bindTemplate(wb, t)));
 
   const diagEl = form.querySelector<HTMLElement>('[data-calc-diagnostics]');
 
   const render = (): void => {
     for (const [el, name] of sinks) {
       let v: Value;
-      try { v = wb.get(name); } catch { el.textContent = '#NotFound'; setSafeAttr(el, 'aria-invalid', 'true'); continue; }
-      show(el, v, { format: el.dataset['format'], currency: el.dataset['currency'] });
+      try {
+        v = wb.get(name);
+      } catch {
+        el.textContent = '#NotFound';
+        setSafeAttr(el, 'aria-invalid', 'true');
+        continue;
+      }
+      show(el, v, { format: el.dataset.format, currency: el.dataset.currency });
     }
     for (const [el, a, n] of attrSinks) {
       let v: Value;
-      try { v = wb.get(n); } catch { v = null; }
+      try {
+        v = wb.get(n);
+      } catch {
+        v = null;
+      }
       if (a === 'disabled' || a === 'readonly') setSafeAttr(el, a, v === true);
       else setSafeAttr(el, a, v === null || isError(v) || typeof v === 'object' ? null : String(v));
     }
@@ -169,8 +213,8 @@ export function mountForm(form: HTMLFormElement, formulas: string, opts: LoadOpt
     for (const p of parts) p.update();
     if (diagEl) {
       diagEl.textContent = [
-        ...wb.diagnostics.filter(d => d.severity === 'error').map(d => d.message),
-        ...parts.flatMap(p => p.diagnostics ?? []).map(d => d.message),
+        ...wb.diagnostics.filter((d) => d.severity === 'error').map((d) => d.message),
+        ...parts.flatMap((p) => p.diagnostics ?? []).map((d) => d.message),
         ...bindErrors,
       ].join('\n');
     }
@@ -182,7 +226,9 @@ export function mountForm(form: HTMLFormElement, formulas: string, opts: LoadOpt
     const entry = controls.get(t.name);
     if (entry) wb.set(t.name, readControls(entry.els, entry.type));
   };
-  const onSubmit = (ev: Event): void => { ev.preventDefault(); };
+  const onSubmit = (ev: Event): void => {
+    ev.preventDefault();
+  };
   form.addEventListener('input', onInput);
   form.addEventListener('change', onInput);
   form.addEventListener('submit', onSubmit);
@@ -211,12 +257,23 @@ function rowsFor(root: ParentNode, name: string | null): { opts: LoadOptions; er
     if (s.getAttribute('for') !== name) continue;
     try {
       const j = JSON.parse(s.textContent ?? '') as unknown;
-      if (typeof j !== 'object' || j === null || Array.isArray(j)) { errors.push('data-calc-rows must hold an object of sheet → rows'); continue; }
-      for (const [k, v] of Object.entries(j)) {
-        if (!Array.isArray(v)) { errors.push(`data-calc-rows: "${k}" must be an array`); continue; }
-        rows[k] = [...(rows[k] ?? []), ...v.filter((r): r is Record<string, unknown> => typeof r === 'object' && r !== null && !Array.isArray(r))];
+      if (typeof j !== 'object' || j === null || Array.isArray(j)) {
+        errors.push('data-calc-rows must hold an object of sheet → rows');
+        continue;
       }
-    } catch (e) { errors.push(`data-calc-rows: ${(e as Error).message}`); }
+      for (const [k, v] of Object.entries(j)) {
+        if (!Array.isArray(v)) {
+          errors.push(`data-calc-rows: "${k}" must be an array`);
+          continue;
+        }
+        rows[k] = [
+          ...(rows[k] ?? []),
+          ...v.filter((r): r is Record<string, unknown> => typeof r === 'object' && r !== null && !Array.isArray(r)),
+        ];
+      }
+    } catch (e) {
+      errors.push(`data-calc-rows: ${(e as Error).message}`);
+    }
   }
   return { opts: { rows }, errors };
 }
@@ -228,26 +285,38 @@ function rowsFor(root: ParentNode, name: string | null): { opts: LoadOptions; er
 export function mountDocument(root: ParentNode = document): Mounted[] {
   const scripts = Array.from(root.querySelectorAll('script[type="text/x-datacalc"]'));
   const formulasFor = (name: string | null): string =>
-    scripts.filter(s => s.getAttribute('for') === name).map(s => s.textContent ?? '').join('\n');
+    scripts
+      .filter((s) => s.getAttribute('for') === name)
+      .map((s) => s.textContent ?? '')
+      .join('\n');
   const report = (m: Mounted, errors: string[]): Mounted => {
     if (errors.length) {
-      for (const message of errors) m.workbook.diagnostics.push({ severity: 'error', phase: 'data', code: 'DC4004-bad-rows', message });
+      for (const message of errors)
+        m.workbook.diagnostics.push({ severity: 'error', phase: 'data', code: 'DC4004-bad-rows', message });
       m.update();
     }
     return m;
   };
-  const forms = Array.from(root.querySelectorAll<HTMLFormElement>('form[data-calc]')).map(form => {
+  const forms = Array.from(root.querySelectorAll<HTMLFormElement>('form[data-calc]')).map((form) => {
     const name = form.getAttribute('data-calc');
     const { opts, errors } = rowsFor(root, name);
     return report(mountForm(form, formulasFor(name), opts), errors);
   });
-  const blocks = Array.from(root.querySelectorAll<HTMLElement>('[data-calc-mount]')).map(el => {
+  const blocks = Array.from(root.querySelectorAll<HTMLElement>('[data-calc-mount]')).map((el) => {
     const name = el.getAttribute('data-calc-mount');
     const { opts, errors } = rowsFor(root, name);
     const wb = load(formulasFor(name), opts);
-    for (const message of errors) wb.diagnostics.push({ severity: 'error', phase: 'data', code: 'DC4004-bad-rows', message });
+    for (const message of errors)
+      wb.diagnostics.push({ severity: 'error', phase: 'data', code: 'DC4004-bad-rows', message });
     const m = mount(wb, el);
-    return { workbook: wb, update: m.update, destroy() { m.destroy(); wb.dispose(); } };
+    return {
+      workbook: wb,
+      update: m.update,
+      destroy() {
+        m.destroy();
+        wb.dispose();
+      },
+    };
   });
   return [...forms, ...blocks];
 }

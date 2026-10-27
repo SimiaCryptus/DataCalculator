@@ -50,24 +50,28 @@ sheet OrderLines {
 grandTotal = SUM(Orders.total)
 `;
 
-const invoice = () => load(INVOICE, {
-  rows: {
-    Products: [{ id: 'P1', name: 'Widget', price: 10 }],
-    Customers: [{ id: 'C1', name: 'Ada', discount: 0.1 }],
-    Orders: [{ id: 'A-1', customer: 'C1' }],
-    OrderLines: [
-      { order: 'A-1', product: 'P1', quantity: 3 },
-      { order: 'A-1', product: 'P1', quantity: 2 },
-    ],
-  },
-});
+const invoice = () =>
+  load(INVOICE, {
+    rows: {
+      Products: [{ id: 'P1', name: 'Widget', price: 10 }],
+      Customers: [{ id: 'C1', name: 'Ada', discount: 0.1 }],
+      Orders: [{ id: 'A-1', customer: 'C1' }],
+      OrderLines: [
+        { order: 'A-1', product: 'P1', quantity: 3 },
+        { order: 'A-1', product: 'P1', quantity: 2 },
+      ],
+    },
+  });
 
-const num = (v: Value): number => { if (typeof v !== 'number') throw new Error(`not a number: ${JSON.stringify(v)}`); return v; };
+const num = (v: Value): number => {
+  if (typeof v !== 'number') throw new Error(`not a number: ${JSON.stringify(v)}`);
+  return v;
+};
 
 describe('params', () => {
   it('computes the mortgage example', () => {
     const wb = load(MORTGAGE);
-    expect(wb.diagnostics.filter(d => d.severity === 'error')).toEqual([]);
+    expect(wb.diagnostics.filter((d) => d.severity === 'error')).toEqual([]);
     expect(num(wb.get('payment'))).toBeCloseTo(1896.2, 1);
     expect(num(wb.get('viaPmt'))).toBeCloseTo(1896.2, 1);
   });
@@ -86,7 +90,7 @@ describe('params', () => {
 describe('relations', () => {
   it('follows refs, reverse relations and aggregates', () => {
     const wb = invoice();
-    expect(wb.diagnostics.filter(d => d.severity === 'error')).toEqual([]);
+    expect(wb.diagnostics.filter((d) => d.severity === 'error')).toEqual([]);
     expect(wb.get('Orders["A-1"].subtotal')).toBe(50);
     expect(num(wb.get('Orders["A-1"].discount'))).toBeCloseTo(5);
     expect(num(wb.get('Orders["A-1"].total'))).toBeCloseTo(48.375);
@@ -96,9 +100,19 @@ describe('relations', () => {
   it('reports exactly the changed nodes', () => {
     const wb = invoice();
     let changed: string[] = [];
-    wb.on('change', c => { changed = [...c.changed].sort(); });
+    wb.on('change', (c) => {
+      changed = [...c.changed].sort();
+    });
     wb.set('OrderLines["#1"].quantity', 4);
-    expect(changed).toEqual(expect.arrayContaining(['OrderLines.quantity', 'OrderLines.total', 'Orders.subtotal', 'Orders.total', 'grandTotal']));
+    expect(changed).toEqual(
+      expect.arrayContaining([
+        'OrderLines.quantity',
+        'OrderLines.total',
+        'Orders.subtotal',
+        'Orders.total',
+        'grandTotal',
+      ]),
+    );
     expect(changed).not.toContain('OrderLines.unitPrice');
     wb.set('Products["P1"].name', 'Gadget');
     expect(changed).toEqual(['Products.name']);
@@ -153,12 +167,20 @@ sheet B {
 }`;
   it('makes an ambiguous bare name a compile error', () => {
     const wb = load(SRC('discount > 0'));
-    const d = wb.diagnostics.find(x => x.code === 'DC2041-ambiguous-name');
+    const d = wb.diagnostics.find((x) => x.code === 'DC2041-ambiguous-name');
     expect(d?.suggestions).toEqual(['it.discount', 'this.discount']);
   });
   it('accepts the explicit form', () => {
-    const wb = load(SRC('it.discount > 0'), { rows: { A: [{ id: 'x', discount: 1 }], B: [{ a: 'x', discount: 2 }, { a: 'x', discount: 0 }] } });
-    expect(wb.diagnostics.filter(d => d.severity === 'error')).toEqual([]);
+    const wb = load(SRC('it.discount > 0'), {
+      rows: {
+        A: [{ id: 'x', discount: 1 }],
+        B: [
+          { a: 'x', discount: 2 },
+          { a: 'x', discount: 0 },
+        ],
+      },
+    });
+    expect(wb.diagnostics.filter((d) => d.severity === 'error')).toEqual([]);
     expect(wb.get('A["x"].n')).toBe(1);
   });
   it('suggests near-miss names', () => {
@@ -170,7 +192,7 @@ sheet B {
 describe('graph and semantics', () => {
   it('reports cycles with their path and keeps computing the rest', () => {
     const wb = load('a = b + 1\nb = a + 1\nc = 5');
-    expect(wb.diagnostics.some(d => d.code === 'DC3001-cycle' && d.message.startsWith('Cycle:'))).toBe(true);
+    expect(wb.diagnostics.some((d) => d.code === 'DC3001-cycle' && d.message.startsWith('Cycle:'))).toBe(true);
     const a = wb.get('a');
     expect(isError(a) && a.code).toBe('CycleDetected');
     expect(wb.get('c')).toBe(5);
@@ -179,7 +201,9 @@ describe('graph and semantics', () => {
   it('stops propagation when a value does not change (early cutoff)', () => {
     const wb = load('input a: number = 5\nx = a > 0 ? 1 : 0\ny = x * 10');
     let changed: string[] = [];
-    wb.on('change', c => { changed = [...c.changed]; });
+    wb.on('change', (c) => {
+      changed = [...c.changed];
+    });
     wb.set('a', 6);
     expect(changed).toEqual(['a']);
   });
@@ -187,14 +211,21 @@ describe('graph and semantics', () => {
   it('batches writes into one notification', () => {
     const wb = load('input a: number = 1\ninput b: number = 2\nc = a + b');
     let calls = 0;
-    wb.on('change', () => { calls++; });
-    wb.batch(() => { wb.set('a', 10); wb.set('b', 20); });
+    wb.on('change', () => {
+      calls++;
+    });
+    wb.batch(() => {
+      wb.set('a', 10);
+      wb.set('b', 20);
+    });
     expect(calls).toBe(1);
     expect(wb.get('c')).toBe(30);
   });
 
   it('propagates nulls and errors, and recovers with ?? and try', () => {
-    const wb = load('input a: number = null\nx = a + 1\ny = a ?? 7\nz = 1 / 0\nw = try(1 / 0, -1)\ns = SUM([1, null, 2])');
+    const wb = load(
+      'input a: number = null\nx = a + 1\ny = a ?? 7\nz = 1 / 0\nw = try(1 / 0, -1)\ns = SUM([1, null, 2])',
+    );
     expect(wb.get('x')).toBe(null);
     expect(wb.get('y')).toBe(7);
     const z = wb.get('z');
@@ -227,20 +258,33 @@ describe('graph and semantics', () => {
   });
 
   it('preserves but flags unsolved declarations', () => {
-    const wb = load('input price: number = 10\nvariable price in [10, 100]\ngoal minimize(price)\nconstraint price >= 20');
-    expect(wb.diagnostics.filter(d => d.code === 'DC9001-unsolved')).toHaveLength(2);
+    const wb = load(
+      'input price: number = 10\nvariable price in [10, 100]\ngoal minimize(price)\nconstraint price >= 20',
+    );
+    expect(wb.diagnostics.filter((d) => d.code === 'DC9001-unsolved')).toHaveLength(2);
     expect(wb.constraints()[0]).toMatchObject({ source: 'price >= 20', ok: false });
   });
 
   it('supports collection operations', () => {
-    const wb = load(`
+    const wb = load(
+      `
 sheet P {
   key id: string
   m: number
 }
 top = TOP(P, 2, by: m).id
 cheap = COUNT(P.where(x => x.m < 3))
-`, { rows: { P: [{ id: 'a', m: 1 }, { id: 'b', m: 5 }, { id: 'c', m: 3 }] } });
+`,
+      {
+        rows: {
+          P: [
+            { id: 'a', m: 1 },
+            { id: 'b', m: 5 },
+            { id: 'c', m: 3 },
+          ],
+        },
+      },
+    );
     expect(wb.get('top')).toEqual(['b', 'c']);
     expect(wb.get('cheap')).toBe(1);
   });

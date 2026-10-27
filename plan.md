@@ -1,8 +1,8 @@
 # DataCalculator Reference Implementation: Project Plan
 
-*Targets: DataCalculator Design Draft (`idea.md`)*
-*Sister project of: Markdown2 (Working Draft 0.2, see `md2_plan.md`)*
-*Stack: TypeScript, Vite, optional PWA playground*
+_Targets: DataCalculator Design Draft (`idea.md`)_
+_Sister project of: Markdown2 (Working Draft 0.2, see `md2_plan.md`)_
+_Stack: TypeScript, Vite, optional PWA playground_
 
 ## 1. Purpose and Scope
 
@@ -13,7 +13,7 @@ DataCalculator is **independent of Markdown2** and **destined to be embedded in 
 - **Independent.** The core packages are framework-free and DOM-free. They run in Node, Deno, Bun, workers and a CLI. Nothing outside `@datacalc/markdown2` imports, or even knows about, Markdown2. The project can be released, versioned, tested and used on a bare HTML page with no Markdown2 present (design §10.2, modes 1–3).
 - **Embeddable.** Markdown2 renders a `datacalc` resource through a handler. The handler contract is implemented in one small adapter package. It is structurally typed against Markdown2's published `Handler` interface, so we take no runtime dependency on `@markdown2/*`. The reverse holds too: Markdown2 takes no dependency on us. The handler is registered by the host at build time or loaded lazily.
 
-The reference implementation is *a* realisation of the design, not the design. Two consequences follow:
+The reference implementation is _a_ realisation of the design, not the design. Two consequences follow:
 
 - Everything that defines behaviour lives in packages with no DOM and no framework dependency.
 - The conformance suite is published as **language-neutral fixtures**: a source workbook, a scripted sequence of edits, and the expected values, diagnostics and change notifications as JSON. Implementations in other languages can run it without our code.
@@ -66,7 +66,7 @@ The reference implementation is *a* realisation of the design, not the design. T
 ### Out of scope for v0.1
 
 - Solving: goal seek, bidirectional editing, optimisation (§12). The model stores the declarations; nothing evaluates them.
-- The **A1 spreadsheet migration tool** (§7.8). It is an external, LLM-assisted companion. We publish only the *target contract* it must satisfy: its output is ordinary source that passes `check`. The runtime has no A1 mode and never will.
+- The **A1 spreadsheet migration tool** (§7.8). It is an external, LLM-assisted companion. We publish only the _target contract_ it must satisfy: its output is ordinary source that passes `check`. The runtime has no A1 mode and never will.
 - Rich grid and chart implementations. Only adapter hooks ship, plus one reference adapter demo in the playground.
 - Pivot and matrix views, affine and logarithmic units, incremental aggregate maintenance, Web Worker evaluation (the notification contract is already worker-ready, §8.4).
 - Collaborative editing and schema migration.
@@ -74,17 +74,17 @@ The reference implementation is *a* realisation of the design, not the design. T
 
 ## 2. Guiding Constraints
 
-| Constraint | Consequence for the implementation |
-|---|---|
-| Design is the source of truth | Every normative rule gets a requirement ID linked to a test. Ambiguities go to `design-issues.md` (§12 of this plan) and are never resolved silently in code. |
-| Expressions are pure (Principle 3) | The evaluator has no escape hatch to the host. There is no `eval`, no `Function`, no host object reachable from a formula. Enforced by property tests (M7). |
-| Deterministic (§8.6) | The same workbook state gives bit-identical results on every runtime. No `Date.now`, no `Math.random`, no locale-dependent computation, no float for money. Limits are counted in gas, never wall-clock time. |
-| Incremental equals from-scratch | For any workbook and any edit sequence, incremental results equal a full recomputation. This is the central differential-testing invariant. |
-| Model is the truth, views are projections (Principle 8) | The engine has no DOM knowledge. Views depend on the engine's public API only. The headless engine is a first-class deliverable. |
-| Names, not coordinates (Principle 4) | No code path accepts or produces A1 references. |
-| Fail visible, not silent | Errors are typed values that propagate with an origin trace. Nothing is coerced quietly, and nothing is dropped. |
-| Safe to embed without an iframe | The view layer never uses `innerHTML`. It writes text content and whitelisted attributes only (§9.2, §10.4). |
-| Implementable from the design alone | Tunables such as limits and rounding modes are documented constants. There is no hidden behaviour. |
+| Constraint                                              | Consequence for the implementation                                                                                                                                                                            |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Design is the source of truth                           | Every normative rule gets a requirement ID linked to a test. Ambiguities go to `design-issues.md` (§12 of this plan) and are never resolved silently in code.                                                 |
+| Expressions are pure (Principle 3)                      | The evaluator has no escape hatch to the host. There is no `eval`, no `Function`, no host object reachable from a formula. Enforced by property tests (M7).                                                   |
+| Deterministic (§8.6)                                    | The same workbook state gives bit-identical results on every runtime. No `Date.now`, no `Math.random`, no locale-dependent computation, no float for money. Limits are counted in gas, never wall-clock time. |
+| Incremental equals from-scratch                         | For any workbook and any edit sequence, incremental results equal a full recomputation. This is the central differential-testing invariant.                                                                   |
+| Model is the truth, views are projections (Principle 8) | The engine has no DOM knowledge. Views depend on the engine's public API only. The headless engine is a first-class deliverable.                                                                              |
+| Names, not coordinates (Principle 4)                    | No code path accepts or produces A1 references.                                                                                                                                                               |
+| Fail visible, not silent                                | Errors are typed values that propagate with an origin trace. Nothing is coerced quietly, and nothing is dropped.                                                                                              |
+| Safe to embed without an iframe                         | The view layer never uses `innerHTML`. It writes text content and whitelisted attributes only (§9.2, §10.4).                                                                                                  |
+| Implementable from the design alone                     | Tunables such as limits and rounding modes are documented constants. There is no hidden behaviour.                                                                                                            |
 
 ## 3. Technology Stack
 
@@ -94,26 +94,26 @@ Aligned with the Markdown2 toolchain so that the two repositories can share CI t
 
 - **Runtime and tools:** Node 22 LTS, pnpm 9 workspaces, ESM only.
 - **TypeScript 5.6+** with these settings:
-    - `strict`
-    - `noUncheckedIndexedAccess`
-    - `exactOptionalPropertyTypes`
-    - `verbatimModuleSyntax`
-    - `isolatedDeclarations` for library packages
+  - `strict`
+  - `noUncheckedIndexedAccess`
+  - `exactOptionalPropertyTypes`
+  - `verbatimModuleSyntax`
+  - `isolatedDeclarations` for library packages
 - **Lint and format:**
-    - ESLint flat config with `typescript-eslint` `strictTypeChecked`
-    - `eslint-plugin-security` on core packages
-    - a custom lint rule banning `eval`, `new Function`, `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `Date.now`, `Math.random`, `Intl.*` and `toLocale*` in all packages except `@datacalc/format`
-    - Prettier
+  - ESLint flat config with `typescript-eslint` `strictTypeChecked`
+  - `eslint-plugin-security` on core packages
+  - a custom lint rule banning `eval`, `new Function`, `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `Date.now`, `Math.random`, `Intl.*` and `toLocale*` in all packages except `@datacalc/format`
+  - Prettier
 - **Build:**
-    - Vite 6 for the playground
-    - `tsup` or `tsc -b` for libraries, emitting ESM and `.d.ts`
-    - a separate single-file IIFE build for plain-HTML and standalone use
+  - Vite 6 for the playground
+  - `tsup` or `tsc -b` for libraries, emitting ESM and `.d.ts`
+  - a separate single-file IIFE build for plain-HTML and standalone use
 - **Testing:**
-    - Vitest for unit tests and the conformance runner
-    - `fast-check` for property-based and fuzz tests
-    - Playwright for end-to-end tests on Chromium, Firefox and WebKit
-    - `@axe-core/playwright` for accessibility checks
-    - `tinybench` for performance budgets
+  - Vitest for unit tests and the conformance runner
+  - `fast-check` for property-based and fuzz tests
+  - Playwright for end-to-end tests on Chromium, Firefox and WebKit
+  - `@axe-core/playwright` for accessibility checks
+  - `tinybench` for performance budgets
 - **Release and maintenance:** Changesets, Renovate, GitHub Actions.
 
 ### Language implementation
@@ -127,9 +127,9 @@ Aligned with the Markdown2 toolchain so that the two repositories can share CI t
 ### Numerics
 
 - **`decimal(p, s)` and `money`:** scaled integers.
-    - Start with `BigInt` everywhere. ADR-004 records the decision, and a benchmark gate decides whether to add a safe-integer fast path.
-    - Rounding mode, division scale and overflow limits are documented constants.
-    - `money(CUR)` carries its currency as a type parameter. Mixing currencies is a type error.
+  - Start with `BigInt` everywhere. ADR-004 records the decision, and a benchmark gate decides whether to add a safe-integer fast path.
+  - Rounding mode, division scale and overflow limits are documented constants.
+  - `money(CUR)` carries its currency as a type parameter. Mixing currencies is a type error.
 - **`number`:** IEEE-754 double. Only `number` may use `Math.*` internally. The whitelisted functions wrap it.
 - **Units:** a dimension vector over a closed base set, plus a linear scale factor to the base unit. Only multiplicative units exist in v1. A built-in registry covers SI, common imperial and time, and metadata may add user units that reduce to base dimensions.
 - **Dates and times:** a self-contained civil-calendar implementation, with days since epoch as the integer core. Computation never calls `Intl` or the host `Date` for calendar arithmetic. Time-zone conversion is the single open risk (§11, R-3).
@@ -138,9 +138,9 @@ Aligned with the Markdown2 toolchain so that the two repositories can share CI t
 ### Views and DOM
 
 - **View layer split:**
-    - `@datacalc/view` has no DOM. It turns a workbook plus a view declaration into a **view tree**, a plain serialisable structure with bound node paths, display types and constraints.
-    - `@datacalc/dom` renders that tree to DOM and binds events.
-    - This split lets the fixed vocabulary be rendered by *any* trusted renderer, including a host's own templates, and it is what makes iframe and worker modes cheap.
+  - `@datacalc/view` has no DOM. It turns a workbook plus a view declaration into a **view tree**, a plain serialisable structure with bound node paths, display types and constraints.
+  - `@datacalc/dom` renders that tree to DOM and binds events.
+  - This split lets the fixed vocabulary be rendered by _any_ trusted renderer, including a host's own templates, and it is what makes iframe and worker modes cheap.
 - **No UI framework in the library.** The DOM binder is plain TypeScript using `textContent`, `setAttribute` through the whitelist, and event delegation. The playground app uses Preact with `@preact/signals`, mirroring Markdown2.
 - **Formatting** (`@datacalc/format`) is the only package allowed to use `Intl`. It affects display only and never feeds back into values (§9.4).
 - **Playground:** CodeMirror 6 with a DataCalculator language extension, live diagnostics, a formula-value hover overlay (§10.1), a dependency graph rendered as Mermaid text, and a recalculation-order trace. It is static-hostable, and an installable PWA is optional because it is cheap to add the same way as Markdown2.
@@ -220,30 +220,42 @@ core
 ```ts
 // @datacalc/core
 export type ErrorCode =
-  | 'DivideByZero' | 'TypeMismatch' | 'NotFound' | 'InvalidInput'
-  | 'ConstraintViolation' | 'CycleDetected'
-  | 'LimitExceeded'      // gas, size, depth, bit-length
-  | 'NoConvergence';     // IRR, RATE, NPER
+  | 'DivideByZero'
+  | 'TypeMismatch'
+  | 'NotFound'
+  | 'InvalidInput'
+  | 'ConstraintViolation'
+  | 'CycleDetected'
+  | 'LimitExceeded' // gas, size, depth, bit-length
+  | 'NoConvergence'; // IRR, RATE, NPER
 
 export interface ErrorValue {
   readonly kind: 'error';
   readonly code: ErrorCode;
   readonly message: string;
-  readonly origin: NodeRef;               // where it was first produced
-  readonly trace: readonly NodeRef[];     // propagation path, bounded
-  readonly raw?: string;                  // preserved text of InvalidInput
+  readonly origin: NodeRef; // where it was first produced
+  readonly trace: readonly NodeRef[]; // propagation path, bounded
+  readonly raw?: string; // preserved text of InvalidInput
 }
 
 export type Value =
-  | null | boolean | string | number
-  | Decimal | Money | Quantity | DateValue | RefValue
-  | readonly Value[] | Readonly<Record<string, Value>>
+  | null
+  | boolean
+  | string
+  | number
+  | Decimal
+  | Money
+  | Quantity
+  | DateValue
+  | RefValue
+  | readonly Value[]
+  | Readonly<Record<string, Value>>
   | ErrorValue;
 
 export interface Diagnostic {
   readonly severity: 'error' | 'warning' | 'info';
   readonly phase: 'lex' | 'parse' | 'resolve' | 'type' | 'graph' | 'limit' | 'perf' | 'unsupported';
-  readonly code: string;                  // stable, e.g. 'DC2041-ambiguous-name'
+  readonly code: string; // stable, e.g. 'DC2041-ambiguous-name'
   readonly message: string;
   readonly range: SourceRange;
   readonly expected?: string;
@@ -256,9 +268,9 @@ export interface Diagnostic {
 ```ts
 // @datacalc/engine
 export interface LoadOptions {
-  readonly limits?: Partial<Limits>;      // documented constants; host may only tighten by default
-  readonly now?: () => DateValue;         // explicit input, never ambient
-  readonly random?: () => number;         // explicit input, never ambient
+  readonly limits?: Partial<Limits>; // documented constants; host may only tighten by default
+  readonly now?: () => DateValue; // explicit input, never ambient
+  readonly random?: () => number; // explicit input, never ambient
 }
 
 export interface Limits {
@@ -268,27 +280,27 @@ export interface Limits {
   maxCollectionSize: number;
   maxLambdaDepth: number;
   maxExprDepth: number;
-  gasPerEvaluation: number;               // counted steps, not time
-  maxBitLength: number;                   // for ** on integers
-  maxIterations: number;                  // IRR, RATE, NPER
+  gasPerEvaluation: number; // counted steps, not time
+  maxBitLength: number; // for ** on integers
+  maxIterations: number; // IRR, RATE, NPER
 }
 
 export interface ChangeSet {
   readonly changed: ReadonlySet<NodeRef>;
-  readonly diagnostics?: readonly Diagnostic[];   // present if the set of diagnostics changed
+  readonly diagnostics?: readonly Diagnostic[]; // present if the set of diagnostics changed
 }
 
 export interface Workbook {
-  readonly diagnostics: readonly Diagnostic[];    // authoring errors, structured
+  readonly diagnostics: readonly Diagnostic[]; // authoring errors, structured
   get(path: string): Value;
-  set(path: string, value: unknown): void;        // inputs, stored cells, overrides
-  batch<T>(fn: () => T): T;                       // coalesce writes into one recalculation
+  set(path: string, value: unknown): void; // inputs, stored cells, overrides
+  batch<T>(fn: () => T): T; // coalesce writes into one recalculation
   addRow(sheet: string, row: Record<string, unknown>): RowId;
   removeRow(sheet: string, id: RowId): void;
   on(event: 'change', cb: (c: ChangeSet) => void): Unsubscribe;
-  inspect(): Inspection;                          // model, graph, values as JSON
-  toSource(): string;                             // canonical text syntax
-  toJSON(): CanonicalJson;                        // canonical JSON
+  inspect(): Inspection; // model, graph, values as JSON
+  toSource(): string; // canonical text syntax
+  toJSON(): CanonicalJson; // canonical JSON
   dispose(): void;
 }
 
@@ -298,13 +310,15 @@ export function load(source: string | CanonicalJson, opts?: LoadOptions): Workbo
 ```ts
 // @datacalc/view  (DOM-free)
 export type ViewDecl =
-  | { kind: 'form';  inputs: readonly string[]; outputs: readonly string[] }
+  | { kind: 'form'; inputs: readonly string[]; outputs: readonly string[] }
   | { kind: 'table'; sheet: string; columns: readonly string[] }
   | { kind: 'value'; path: string };
 
-export interface ViewTree { /* serialisable: labels, display types,
+export interface ViewTree {
+  /* serialisable: labels, display types,
                                constraints, bound paths, current values,
-                               error and override markers */ }
+                               error and override markers */
+}
 
 export function defaultViews(wb: Workbook): readonly ViewDecl[];
 export function buildView(wb: Workbook, decl: ViewDecl): ViewTree;
@@ -313,11 +327,11 @@ export function buildView(wb: Workbook, decl: ViewDecl): ViewTree;
 ```ts
 // @datacalc/dom
 export interface Mounted {
-  update(): void;                                 // normally automatic, via change events
+  update(): void; // normally automatic, via change events
   destroy(): void;
 }
 export function mount(wb: Workbook, el: Element, opts?: MountOptions): Mounted;
-export function mountDocument(root: ParentNode): readonly Mounted[];  // data-calc containers
+export function mountDocument(root: ParentNode): readonly Mounted[]; // data-calc containers
 ```
 
 ```ts
@@ -343,9 +357,9 @@ Each milestone ends with its listed exit criteria green in CI.
 - Monorepo, TypeScript project references, lint with the custom ban rules, format and Vitest.
 - CI matrix: Node 22, plus Playwright on three browsers.
 - Conformance package skeleton:
-    - JSON Schema for a fixture: `source`, `steps[]` (`set`, `addRow`, `removeRow`, `batch`), `expect` (values, diagnostics, change sets)
-    - fixture runner
-    - one passing smoke fixture (`a * b`)
+  - JSON Schema for a fixture: `source`, `steps[]` (`set`, `addRow`, `removeRow`, `batch`), `expect` (values, diagnostics, change sets)
+  - fixture runner
+  - one passing smoke fixture (`a * b`)
 - ADR-001 (hand-written Pratt parser), ADR-002 (decimal representation), ADR-003 (reference evaluator as oracle), ADR-004 (view-tree split), ADR-005 (packaging for plain-HTML and Markdown2 modes).
 - Requirement-ID scheme and traceability table skeleton (`docs/traceability.md`).
 - **Exit:** `pnpm test` and `pnpm build` pass in CI. Fixture format reviewed.
@@ -353,16 +367,16 @@ Each milestone ends with its listed exit criteria green in CI.
 ### M1: Language Front End (weeks 2–3)
 
 - **Lexer:**
-    - numbers, strings, percent literals, unit literals
-    - `//` comments
-    - rejection of `__proto__`, `prototype`, `constructor`, and of every forbidden keyword and operator (bitwise, assignment inside expressions, `new`, loops)
-    - rule for `%` as a postfix percent marker versus infix modulo (`design-issues.md` Q2)
+  - numbers, strings, percent literals, unit literals
+  - `//` comments
+  - rejection of `__proto__`, `prototype`, `constructor`, and of every forbidden keyword and operator (bitwise, assignment inside expressions, `new`, loops)
+  - rule for `%` as a postfix percent marker versus infix modulo (`design-issues.md` Q2)
 - **Pratt parser:**
-    - arithmetic, comparisons, logic, ternary, `??`, `?.`
-    - array and object literals
-    - calls, member access, filter brackets `Sheet[pred]`
-    - single-expression lambdas
-    - named arguments (`by: marginPct`)
+  - arithmetic, comparisons, logic, ternary, `??`, `?.`
+  - array and object literals
+  - calls, member access, filter brackets `Sheet[pred]`
+  - single-expression lambdas
+  - named arguments (`by: marginPct`)
 - **Aliases:** `^` to `**`, `<>` to `!=`, `Math.round` and friends, `.filter` to `.where`, case-insensitive function names. The set is closed and a test asserts that nothing outside it is accepted.
 - **Canonical formatter:** idempotent and alias-rewriting, with comments preserved, and a stable diff-friendly layout.
 - **Diagnostics:** precise ranges and "did you mean" for near-miss functions and names.
@@ -375,10 +389,10 @@ Each milestone ends with its listed exit criteria green in CI.
 - Unit registry and dimension algebra: `km + km`, `km / hour`, a `km + hour` type error, `convert`, `unitOf`, `stripUnit`.
 - Type lattice: nullability, `list<T>`, `record`, `enum`, `ref`, and the optional result-type annotation check.
 - **Analyzer part 1:**
-    - name resolution in the §7.3 order
-    - strict ambiguity rule: a bare name in a predicate that exists on both candidate and outer row is a compile error
-    - `this` and `it` semantics
-    - type, unit and nullability checking
+  - name resolution in the §7.3 order
+  - strict ambiguity rule: a bare name in a predicate that exists on both candidate and outer row is a compile error
+  - `this` and `it` semantics
+  - type, unit and nullability checking
 - **Exit:** categories **B** (resolution and scope) and **C** (types, units, decimals) pass. Property tests confirm that decimal arithmetic is exact and associative-within-scale for money, and that dimension algebra matches an independent oracle.
 
 ### M3: Model, Text Syntax and Serialization (weeks 5–6)
@@ -403,22 +417,22 @@ Each milestone ends with its listed exit criteria green in CI.
 - **Incremental scheduler:** dirty marking, topological evaluation, early cutoff, batching, and one `ChangeSet` per host event.
 - **Compiler and VM** with gas metering, differentially tested against the reference evaluator on every fixture and on generated workbooks.
 - **Hard caps** on `**` bit length, `SEQUENCE`, collection constructors, lambda depth and iterations.
-- **Exit:** categories **D** (evaluation semantics), **E** (graph, cycles, incremental, cutoff, batching) and **F** (relations, indexes, ordered sheets) pass. The invariant *incremental equals from-scratch* holds across 10⁵ generated edit sequences. Gas exhaustion occurs at the same step on Node, Chromium, Firefox and WebKit.
+- **Exit:** categories **D** (evaluation semantics), **E** (graph, cycles, incremental, cutoff, batching) and **F** (relations, indexes, ordered sheets) pass. The invariant _incremental equals from-scratch_ holds across 10⁵ generated edit sequences. Gas exhaustion occurs at the same step on Node, Chromium, Firefox and WebKit.
 
 ### M5: Views and HTML Binding (weeks 10–12)
 
 - **View tree builder:**
-    - default views from inputs and outputs when none are declared
-    - the fixed `form`, `table` and `value` vocabulary, rendered with no author markup
+  - default views from inputs and outputs when none are declared
+  - the fixed `form`, `table` and `value` vocabulary, rendered with no author markup
 - **Plain-HTML binding (§9.2):**
-    - named controls become input params, with type inference from the control
-    - `data-type` and `data-unit` overrides
-    - `data-type="percent"` scaling, so `"6.5"` means `0.065`. The §5.2 and §9.2 mortgage formulas are verified to be **identical** and to give the same answers.
-    - HTML validation attributes become constraints, interpreted in display scale
-    - `<output>` and `data-bind` sinks
-    - `data-formula` shorthand
-    - the attribute whitelist
-    - `<script type="text/x-datacalc">` as data
+  - named controls become input params, with type inference from the control
+  - `data-type` and `data-unit` overrides
+  - `data-type="percent"` scaling, so `"6.5"` means `0.065`. The §5.2 and §9.2 mortgage formulas are verified to be **identical** and to give the same answers.
+  - HTML validation attributes become constraints, interpreted in display scale
+  - `<output>` and `data-bind` sinks
+  - `data-formula` shorthand
+  - the attribute whitelist
+  - `<script type="text/x-datacalc">` as data
 - **Grids and templates (§9.3):** `data-calc-sheet`, `data-columns`, `data-editable`, `data-calc-each`. Editing follows the schema, `ref` columns use pickers, and sort and filter are view state only. Overridden cells are marked, with the formula value alongside and a clear action.
 - **Formatting:** `@datacalc/format` with type defaults and `data-format` patterns. It is the only `Intl` user.
 - **Adapter hooks (§9.6):** subscribe, read collections, write back with `set`.
@@ -436,24 +450,24 @@ Each milestone ends with its listed exit criteria green in CI.
 ### M7: Hardening (weeks 13–15)
 
 - **Property-based tests:**
-    - **Purity and determinism:** the same workbook state and edit history give identical values, notifications and gas use.
-    - **No host reachability:** no formula, however generated, can reach a prototype, global or host object. Generated hostile identifiers and member chains are rejected at lex or resolve time.
-    - **No prototype surface:** every internal record and row is verified to be null-prototype or a `Map`.
-    - **Incremental equals from-scratch**, with row insertions, deletions, reference changes and data loops.
+  - **Purity and determinism:** the same workbook state and edit history give identical values, notifications and gas use.
+  - **No host reachability:** no formula, however generated, can reach a prototype, global or host object. Generated hostile identifiers and member chains are rejected at lex or resolve time.
+  - **No prototype surface:** every internal record and row is verified to be null-prototype or a `Map`.
+  - **Incremental equals from-scratch**, with row insertions, deletions, reference changes and data loops.
 - **Fuzzing** of the lexer, the statement parser, the HTML binder and the CSV importer, with corpus seeds from the fixtures.
 - **Differential testing:** VM against reference evaluator, and `numeric` against an independent bignum and rational oracle in CI.
 - **Security review:**
-    - CSP and Trusted Types audit
-    - attribute-whitelist bypass attempts
-    - projection escaping (Mermaid, MathJax, CSV formula injection)
-    - gas and size DoS corpus
-    - iframe sandbox review
+  - CSP and Trusted Types audit
+  - attribute-whitelist bypass attempts
+  - projection escaping (Mermaid, MathJax, CSV formula injection)
+  - gas and size DoS corpus
+  - iframe sandbox review
 - **Performance budgets** (`tinybench`, run in CI):
-    - core + engine + stdlib ≤ 60 KB gzip
-    - `dom` + `view` + `format` ≤ 25 KB gzip additional
-    - a typical edit on a 5,000-row, 4-sheet workbook recalculates in under one frame (16 ms) on mid-range hardware
-    - a 10,000-row load in under 300 ms
-    - reverse-relation lookups show no quadratic regression
+  - core + engine + stdlib ≤ 60 KB gzip
+  - `dom` + `view` + `format` ≤ 25 KB gzip additional
+  - a typical edit on a 5,000-row, 4-sheet workbook recalculates in under one frame (16 ms) on mid-range hardware
+  - a 10,000-row load in under 300 ms
+  - reverse-relation lookups show no quadratic regression
 - **Accessibility:** WCAG 2.2 AA, with a manual screen-reader pass on the mortgage and invoice examples.
 - **Exit:** the threat model is signed off, all budgets are met in CI, and no high-severity finding remains open.
 
@@ -462,10 +476,10 @@ Each milestone ends with its listed exit criteria green in CI.
 - Publish npm packages, the plain-HTML IIFE bundle, and the conformance fixtures as a versioned tarball plus JSON Schema.
 - Deploy the playground as a static site with security headers.
 - Documentation:
-    - an implementer guide mapping design sections to modules
-    - API reference
-    - an authoring guide for people and agents (including the diagnostics-as-reward-signal loop of §13.1)
-    - an **embedding guide for Markdown2 and other hosts**
+  - an implementer guide mapping design sections to modules
+  - API reference
+  - an authoring guide for people and agents (including the diagnostics-as-reward-signal loop of §13.1)
+  - an **embedding guide for Markdown2 and other hosts**
 - Submit `design-issues.md` findings back into the design draft, and submit to Markdown2 the media-type and capability questions of §12 (Q16–Q19).
 
 ## 7. Embedding in Markdown2
@@ -474,37 +488,37 @@ Each milestone ends with its listed exit criteria green in CI.
 
 Markdown2 selects a handler by an **exact lookup on the declared type**, with no sniffing (Markdown2 §6.1). `@datacalc/markdown2` therefore registers exact strings and no wildcards:
 
-| Type (proposed, see Q16) | Payload |
-|---|---|
-| `text/vnd.datacalc` | text syntax (UTF-8) |
+| Type (proposed, see Q16)        | Payload                |
+| ------------------------------- | ---------------------- |
+| `text/vnd.datacalc`             | text syntax (UTF-8)    |
 | `application/vnd.datacalc+json` | canonical JSON (UTF-8) |
 
-- The `datacalc` fence is a Markdown2 *fence compatibility alias* (its §7.2). It affects handler selection only, never the tree, and it is Markdown2's to define. We supply the mapping `datacalc` to `text/vnd.datacalc` in our embedding guide.
+- The `datacalc` fence is a Markdown2 _fence compatibility alias_ (its §7.2). It affects handler selection only, never the tree, and it is Markdown2's to define. We supply the mapping `datacalc` to `text/vnd.datacalc` in our embedding guide.
 - By the time the handler runs, Markdown2 has already applied the decoder stack (`base64`, `gzip`, `age`, …). The handler receives **final bytes** and knows nothing about encodings, keys or grants.
 - Payloads that were `locked`, `unsupported` or `failed` upstream never reach us. The fail-closed behaviour stays entirely Markdown2's.
 
 ### 7.2 Handler behaviour
 
 - **`render`:**
-    1. Validate the bytes as UTF-8. Invalid input throws to the Markdown2 fallback representation (`design-issues.md` Q18).
-    2. `load()` with limits derived from the host's own limits. Our defaults are always at most the host's, and the host can only tighten them.
-    3. Authoring diagnostics render as an inline, accessible diagnostics list **inside the handler's own view**. The block does not disappear, and the rest of the document is unaffected.
-    4. If the source declares no view, generate the default form from inputs and outputs (§10.3).
-    5. Otherwise, build each declared view from the fixed vocabulary and render it with trusted templates. **No author-supplied markup exists in this path.**
+  1. Validate the bytes as UTF-8. Invalid input throws to the Markdown2 fallback representation (`design-issues.md` Q18).
+  2. `load()` with limits derived from the host's own limits. Our defaults are always at most the host's, and the host can only tighten them.
+  3. Authoring diagnostics render as an inline, accessible diagnostics list **inside the handler's own view**. The block does not disappear, and the rest of the document is unaffected.
+  4. If the source declares no view, generate the default form from inputs and outputs (§10.3).
+  5. Otherwise, build each declared view from the fixed vocabulary and render it with trusted templates. **No author-supplied markup exists in this path.**
 - **`validate`** capability: `load()` only, with diagnostics returned as data for the Markdown2 diagnostics panel. It performs no rendering and no DOM access, so it runs in a worker.
 - **`thumbnail`** capability: a static snapshot at default input state with no controls, for galleries and print.
 - **Statelessness:** the handler returns a `View` with its own `destroy`. Each resource node gets its own workbook and disposes it with the view. There is no shared mutable state across nodes, and **no cross-block references in v0.1**.
 - **Edit and live-preview stability.** Input values are session state and live in memory only. They are never written back into the document. When the same node re-renders:
-    - same source digest: the existing workbook is reused
-    - changed source: reload, then re-apply prior input values whose name and type still match
+  - same source digest: the existing workbook is reused
+  - changed source: reload, then re-apply prior input values whose name and type still match
 - **A "save inputs as defaults" action** produces new source text through `toSource()`. It is an authoring operation and goes through the host's normal edit path.
 
 ### 7.3 Deployment modes inside Markdown2
 
-| Mode | When | Properties |
-|---|---|---|
-| **Native, first-party** | Default for the Markdown2 PWA and trusted builds. | Handler runs in-realm and is lazy-loaded and precached by the service worker. Safe because the language is pure and the DOM writer is whitelisted (§10.4). |
-| **Sandboxed** | A host that treats all handlers as third-party, or that wants style containment. | Same code in `<iframe sandbox="allow-scripts">`, no `allow-same-origin`. Bytes arrive by `postMessage` only. Edits and change events return as messages. Matches Markdown2's isolation rule for third-party handlers. |
+| Mode                    | When                                                                             | Properties                                                                                                                                                                                                            |
+| ----------------------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Native, first-party** | Default for the Markdown2 PWA and trusted builds.                                | Handler runs in-realm and is lazy-loaded and precached by the service worker. Safe because the language is pure and the DOM writer is whitelisted (§10.4).                                                            |
+| **Sandboxed**           | A host that treats all handlers as third-party, or that wants style containment. | Same code in `<iframe sandbox="allow-scripts">`, no `allow-same-origin`. Bytes arrive by `postMessage` only. Edits and change events return as messages. Matches Markdown2's isolation rule for third-party handlers. |
 
 Both modes share the view tree, so there is a single rendering implementation. The native mode additionally uses a shadow root for style containment, themed through CSS custom properties that inherit from the host.
 
@@ -516,7 +530,7 @@ Both modes share the view tree, so there is a single rendering implementation. T
 - **Limits are inherited.** Markdown2's total decoded size and resource-count limits bound the input bytes. Our gas, row and collection limits bound the compute.
 - **`rel` semantics.** We render under `inline`. For `metadata`, `attachment`, `alternate` and `describedby` we defer to the Markdown2 runtime (`design-issues.md` Q19).
 - **Interpolation.** `{{block.value}}` in prose is deferred until Markdown2 specifies same-document references. The engine already exposes named workbooks and read-only `get`, so only the adapter wiring remains.
-- **Independent release cadence.** The adapter's compatibility is declared against a *range* of Markdown2 Handler-contract versions, with a contract test suite that Markdown2 can run against any handler.
+- **Independent release cadence.** The adapter's compatibility is declared against a _range_ of Markdown2 Handler-contract versions, with a contract test suite that Markdown2 can run against any handler.
 
 ### 7.5 Standalone and plain-HTML use stay first-class
 
@@ -528,33 +542,33 @@ Both modes share the view tree, so there is a single rendering implementation. T
 
 Fixtures are language-neutral JSON: source, scripted steps and expected output. Each fixture carries requirement IDs.
 
-| Cat. | Area | Examples |
-|---|---|---|
-| **A** | Lexing and parsing | forbidden tokens, alias acceptance and rejection, `%` percent versus modulo, formatter idempotence, diagnostics ranges |
-| **B** | Resolution and scope | §7.3 order, `this` and `it`, **ambiguous-name compile error**, `it.discount` fix, library-name shadowing |
-| **C** | Types, units, decimals | `0.1 + 0.2`, mixed currencies error, `km + hour` error, percent scaling, result-type annotations |
-| **D** | Evaluation semantics | null propagation, aggregates skip nulls, `COUNT` versus `COUNTALL`, error propagation and `try`, strict `==`, short-circuit, determinism |
-| **E** | Graph and engine | static cycle path, `prev` acceptance, data-loop `CycleDetected` with the rest still computing, early cutoff, batching, change-set contents |
-| **F** | Relations | forward ref, reverse relation, aggregate over relation, `NotFound` on deleted ref, key and opaque IDs, ordered sheets, index equivalence with scan |
-| **G** | Serialization | text↔JSON round trip, unsolved `variable` and `goal` preservation, cyclic constraint file loads, overrides and `InvalidInput` raw text preserved |
-| **H** | Limits and security | gas exhaustion point, `**` bit limit, `SEQUENCE` cap, lambda depth, `IRR` non-convergence, prototype tokens, resource DoS corpus |
-| **I** | View binding | §9.2 mortgage form equals §5.2 text workbook, attribute whitelist, `<script>` as data, grid editing, hostile names |
-| **J** | Embedding | Markdown2 contract: exact type match, UTF-8 validation, diagnostics-in-view, default form, `validate` and `thumbnail`, state reuse on re-render |
+| Cat.  | Area                   | Examples                                                                                                                                           |
+| ----- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **A** | Lexing and parsing     | forbidden tokens, alias acceptance and rejection, `%` percent versus modulo, formatter idempotence, diagnostics ranges                             |
+| **B** | Resolution and scope   | §7.3 order, `this` and `it`, **ambiguous-name compile error**, `it.discount` fix, library-name shadowing                                           |
+| **C** | Types, units, decimals | `0.1 + 0.2`, mixed currencies error, `km + hour` error, percent scaling, result-type annotations                                                   |
+| **D** | Evaluation semantics   | null propagation, aggregates skip nulls, `COUNT` versus `COUNTALL`, error propagation and `try`, strict `==`, short-circuit, determinism           |
+| **E** | Graph and engine       | static cycle path, `prev` acceptance, data-loop `CycleDetected` with the rest still computing, early cutoff, batching, change-set contents         |
+| **F** | Relations              | forward ref, reverse relation, aggregate over relation, `NotFound` on deleted ref, key and opaque IDs, ordered sheets, index equivalence with scan |
+| **G** | Serialization          | text↔JSON round trip, unsolved `variable` and `goal` preservation, cyclic constraint file loads, overrides and `InvalidInput` raw text preserved   |
+| **H** | Limits and security    | gas exhaustion point, `**` bit limit, `SEQUENCE` cap, lambda depth, `IRR` non-convergence, prototype tokens, resource DoS corpus                   |
+| **I** | View binding           | §9.2 mortgage form equals §5.2 text workbook, attribute whitelist, `<script>` as data, grid editing, hostile names                                 |
+| **J** | Embedding              | Markdown2 contract: exact type match, UTF-8 validation, diagnostics-in-view, default form, `validate` and `thumbnail`, state reuse on re-render    |
 
 Categories A–H run headless, and I–J run in browsers.
 
 ## 9. Testing Strategy
 
-| Layer | Tooling | Coverage target |
-|---|---|---|
-| Unit (core, numeric, language, analyzer, engine) | Vitest | ≥ 95% branches |
-| Conformance (A–J) | Fixture runner (Node, and browser through Vitest browser mode) | 100% of normative cases |
-| Differential | VM vs reference evaluator; incremental vs from-scratch; numeric vs bignum oracle | zero disagreements |
-| Property and fuzz | fast-check | purity, determinism, no host reachability, round trips, no quadratic indexes |
-| Performance | tinybench in CI | budgets in M7 |
-| E2E | Playwright (3 engines) | plain-HTML example, grid editing, playground, Markdown2 stub harness |
-| Accessibility | axe + manual screen-reader pass | WCAG 2.2 AA |
-| Security | CSP report-only in staging, dependency audit, manual review | zero high findings |
+| Layer                                            | Tooling                                                                          | Coverage target                                                              |
+| ------------------------------------------------ | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Unit (core, numeric, language, analyzer, engine) | Vitest                                                                           | ≥ 95% branches                                                               |
+| Conformance (A–J)                                | Fixture runner (Node, and browser through Vitest browser mode)                   | 100% of normative cases                                                      |
+| Differential                                     | VM vs reference evaluator; incremental vs from-scratch; numeric vs bignum oracle | zero disagreements                                                           |
+| Property and fuzz                                | fast-check                                                                       | purity, determinism, no host reachability, round trips, no quadratic indexes |
+| Performance                                      | tinybench in CI                                                                  | budgets in M7                                                                |
+| E2E                                              | Playwright (3 engines)                                                           | plain-HTML example, grid editing, playground, Markdown2 stub harness         |
+| Accessibility                                    | axe + manual screen-reader pass                                                  | WCAG 2.2 AA                                                                  |
+| Security                                         | CSP report-only in staging, dependency audit, manual review                      | zero high findings                                                           |
 
 Every normative MUST and SHOULD in `idea.md` receives a requirement ID, such as `R-7.3-ambiguous-name`. `docs/traceability.md` maps each ID to its tests. CI fails if a MUST has no test.
 
@@ -577,19 +591,19 @@ Every normative MUST and SHOULD in `idea.md` receives a requirement ID, such as 
 
 ## 11. Risks and Mitigations
 
-| ID | Risk | Impact | Mitigation |
-|---|---|---|---|
-| R-1 | A compiled VM diverges from the intended semantics, or from itself across engines. | Wrong answers that look confident | The reference evaluator is the oracle. Differential tests run on every fixture and on generated workbooks, in all three browser engines. |
-| R-2 | Incremental recalculation has subtle bugs (missed dirty edges, stale indexes after reference changes). | Silent stale values, the worst class of bug | The *incremental equals from-scratch* property runs on 10⁵ generated edit sequences in CI, including row deletes and reference rewrites. |
-| R-3 | Time zones need data that `Intl` supplies non-deterministically across runtimes. | Breaks the determinism guarantee | v1 `datetime` stores an instant plus an explicit offset or zone ID. Zone-rule conversion is isolated behind one module, with a bundled rules table if `Intl` proves inconsistent. Open question Q11. |
-| R-4 | `BigInt` decimals are too slow for large recalculations. | Misses the frame budget | ADR-002 benchmark gate. Add a safe-integer fast path only when numbers justify it, with the oracle comparing both paths. |
-| R-5 | Implicit scope shifting in predicates causes silent logic bugs. | Wrong aggregates | The ambiguity rule is a **compile error**, tested in category B. The formatter can offer an autofix to `it.x` / `this.x`. |
-| R-6 | Pressure to grow the fixed view vocabulary into a layout or widget language. | Scope creep against Principle 2 | The vocabulary is closed in v0.1 by test. Additions need a design change, and custom layouts stay in HTML plus adapters. |
-| R-7 | Authors rely on spreadsheet and JS muscle memory beyond the closed alias set. | Poor first-run UX | Precise diagnostics with "did you mean" and autofix suggestions. The alias list is documented, and the playground teaches it inline. |
-| R-8 | Markdown2's handler contract or media types change underneath us. | Broken embedding | A structural adapter, a contract test suite, a pinned-version real-host CI job, and the questions in §12 filed early. |
-| R-9 | Gas calibration: a per-instruction cost that is too low permits slow workbooks, and one that is too high rejects legitimate ones. | Either DoS or false limit errors | Calibrate against the performance corpus, document the cost table as constants, and keep limits host-tunable downward. |
-| R-10 | The A1 migration tool, being external, ships output that fails `check`. | Adoption friction | Publish the target contract and a `dc check --json` mode designed for the tool's repair loop. Conformance fixtures include migration-shaped inputs, such as `InvalidInput` drafts. |
-| R-11 | Large sheets in the built-in grid are slow. | UX | Virtualised rows in `dom`, and delegation to third-party grids through adapter hooks (§9.6). |
+| ID   | Risk                                                                                                                              | Impact                                      | Mitigation                                                                                                                                                                                           |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R-1  | A compiled VM diverges from the intended semantics, or from itself across engines.                                                | Wrong answers that look confident           | The reference evaluator is the oracle. Differential tests run on every fixture and on generated workbooks, in all three browser engines.                                                             |
+| R-2  | Incremental recalculation has subtle bugs (missed dirty edges, stale indexes after reference changes).                            | Silent stale values, the worst class of bug | The _incremental equals from-scratch_ property runs on 10⁵ generated edit sequences in CI, including row deletes and reference rewrites.                                                             |
+| R-3  | Time zones need data that `Intl` supplies non-deterministically across runtimes.                                                  | Breaks the determinism guarantee            | v1 `datetime` stores an instant plus an explicit offset or zone ID. Zone-rule conversion is isolated behind one module, with a bundled rules table if `Intl` proves inconsistent. Open question Q11. |
+| R-4  | `BigInt` decimals are too slow for large recalculations.                                                                          | Misses the frame budget                     | ADR-002 benchmark gate. Add a safe-integer fast path only when numbers justify it, with the oracle comparing both paths.                                                                             |
+| R-5  | Implicit scope shifting in predicates causes silent logic bugs.                                                                   | Wrong aggregates                            | The ambiguity rule is a **compile error**, tested in category B. The formatter can offer an autofix to `it.x` / `this.x`.                                                                            |
+| R-6  | Pressure to grow the fixed view vocabulary into a layout or widget language.                                                      | Scope creep against Principle 2             | The vocabulary is closed in v0.1 by test. Additions need a design change, and custom layouts stay in HTML plus adapters.                                                                             |
+| R-7  | Authors rely on spreadsheet and JS muscle memory beyond the closed alias set.                                                     | Poor first-run UX                           | Precise diagnostics with "did you mean" and autofix suggestions. The alias list is documented, and the playground teaches it inline.                                                                 |
+| R-8  | Markdown2's handler contract or media types change underneath us.                                                                 | Broken embedding                            | A structural adapter, a contract test suite, a pinned-version real-host CI job, and the questions in §12 filed early.                                                                                |
+| R-9  | Gas calibration: a per-instruction cost that is too low permits slow workbooks, and one that is too high rejects legitimate ones. | Either DoS or false limit errors            | Calibrate against the performance corpus, document the cost table as constants, and keep limits host-tunable downward.                                                                               |
+| R-10 | The A1 migration tool, being external, ships output that fails `check`.                                                           | Adoption friction                           | Publish the target contract and a `dc check --json` mode designed for the tool's repair loop. Conformance fixtures include migration-shaped inputs, such as `InvalidInput` drafts.                   |
+| R-11 | Large sheets in the built-in grid are slow.                                                                                       | UX                                          | Virtualised rows in `dom`, and delegation to third-party grids through adapter hooks (§9.6).                                                                                                         |
 
 ## 12. Known Design Questions (seed for `design-issues.md`)
 
@@ -627,7 +641,7 @@ This plan assumes a small team of 2–3 engineers, plus a part-time liaison with
 ## 14. Definition of Done (per feature)
 
 - All requirement IDs are implemented, with linked tests passing on Node and all three browser engines where applicable.
-- If the feature touches evaluation, the VM and the reference evaluator agree, and the *incremental equals from-scratch* property still holds.
+- If the feature touches evaluation, the VM and the reference evaluator agree, and the _incremental equals from-scratch_ property still holds.
 - Public API documented with TSDoc, and its behaviour described in terms of design sections.
 - No new `any`. No ESLint or type errors. Bundle and performance budgets respected.
 - Security checklist items affected by the change re-verified.

@@ -25,7 +25,7 @@ DataCalculator is not:
 - **A database.** It borrows typed collections, keys, and references from relational design. It stays an in-document, in-memory model.
 - **A solver.** Not yet. Section 12 explains how the design keeps the door open.
 
-A mortgage calculator can be highly interactive and still be nothing more than a deterministic function, `y = f(x)`. DataCalculator exists for that class of thing: documents that *describe a computation* rather than *program an interaction*.
+A mortgage calculator can be highly interactive and still be nothing more than a deterministic function, `y = f(x)`. DataCalculator exists for that class of thing: documents that _describe a computation_ rather than _program an interaction_.
 
 ---
 
@@ -135,15 +135,15 @@ Dependencies point downward only. The model knows nothing about the DOM. The eng
 
 A **workbook** is the unit of authoring, storage, and embedding. It contains:
 
-| Element        | Purpose                                                                   |
-|----------------|---------------------------------------------------------------------------|
-| **params**     | Named scalar values. They can be inputs (user-editable) or formulas (derived). |
-| **sheets**     | Typed collections of rows, defined by a schema.                           |
-| **columns**    | Fields in a sheet's schema. Each is either *stored* (data) or *computed* (formula). |
-| **rows**       | Data records in a sheet. Only stored columns (and explicit overrides, §5.8) are persisted. |
-| **constraints**| Boolean relations that should hold. In v1 they act as validations; later they become solver input. |
-| **views**      | Presentation metadata: which grid, form, or chart shows which parts of the model. |
-| **metadata**   | Title, description, units registry, locale, version.                      |
+| Element         | Purpose                                                                                            |
+| --------------- | -------------------------------------------------------------------------------------------------- |
+| **params**      | Named scalar values. They can be inputs (user-editable) or formulas (derived).                     |
+| **sheets**      | Typed collections of rows, defined by a schema.                                                    |
+| **columns**     | Fields in a sheet's schema. Each is either _stored_ (data) or _computed_ (formula).                |
+| **rows**        | Data records in a sheet. Only stored columns (and explicit overrides, §5.8) are persisted.         |
+| **constraints** | Boolean relations that should hold. In v1 they act as validations; later they become solver input. |
+| **views**       | Presentation metadata: which grid, form, or chart shows which parts of the model.                  |
+| **metadata**    | Title, description, units registry, locale, version.                                               |
 
 ### 5.2 Params: the scalar level
 
@@ -287,7 +287,7 @@ An overridable column stores an optional override per row and evaluates as `over
 
 ### 6.1 Why types matter here
 
-In a spreadsheet, a column only *looks like* numbers until somebody types "N/A" into row 812. In DataCalculator, a column *is* numbers, and the schema says so:
+In a spreadsheet, a column only _looks like_ numbers until somebody types "N/A" into row 812. In DataCalculator, a column _is_ numbers, and the schema says so:
 
     price: money(USD) { min: 0, required }
 
@@ -308,20 +308,20 @@ None of these failures announce themselves in a spreadsheet. In DataCalculator, 
 
 ### 6.2 Core types
 
-| Type                 | Notes                                                                 |
-|----------------------|-----------------------------------------------------------------------|
-| `number`             | IEEE-754 double. For science and engineering.                         |
-| `integer`            | Whole numbers. Safe integer range, with an arbitrary-precision option. |
-| `decimal(p, s)`      | Exact decimal arithmetic, represented as scaled integers. The default backing for `money`. |
-| `money(CUR)`         | A decimal with a currency. Mixing currencies is a type error unless converted explicitly. |
-| `percent`            | A number shown as a percentage. `7.5%` is a literal equal to `0.075`. |
-| `boolean`            | `true` / `false`.                                                     |
-| `string`             | Unicode text.                                                         |
-| `enum(a, b, c)`      | A closed set of string values.                                        |
-| `date`, `time`, `datetime`, `duration` | Calendar and clock values with explicit time-zone handling. |
-| `ref Sheet`          | A reference to a row in another sheet.                                |
-| `list<T>`            | An ordered collection, including filtered rows.                       |
-| `record { … }`       | An anonymous structured value.                                        |
+| Type                                   | Notes                                                                                      |
+| -------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `number`                               | IEEE-754 double. For science and engineering.                                              |
+| `integer`                              | Whole numbers. Safe integer range, with an arbitrary-precision option.                     |
+| `decimal(p, s)`                        | Exact decimal arithmetic, represented as scaled integers. The default backing for `money`. |
+| `money(CUR)`                           | A decimal with a currency. Mixing currencies is a type error unless converted explicitly.  |
+| `percent`                              | A number shown as a percentage. `7.5%` is a literal equal to `0.075`.                      |
+| `boolean`                              | `true` / `false`.                                                                          |
+| `string`                               | Unicode text.                                                                              |
+| `enum(a, b, c)`                        | A closed set of string values.                                                             |
+| `date`, `time`, `datetime`, `duration` | Calendar and clock values with explicit time-zone handling.                                |
+| `ref Sheet`                            | A reference to a row in another sheet.                                                     |
+| `list<T>`                              | An ordered collection, including filtered rows.                                            |
+| `record { … }`                         | An anonymous structured value.                                                             |
 
 Every type can be optional (`T?`). Blank and null are explicit concepts (§7.6), not the spreadsheet mixture of empty string, zero, and nothing.
 
@@ -378,7 +378,7 @@ The formula language uses JavaScript syntax with heavily restricted semantics. J
 - I/O, network, storage
 - user-defined imperative functions
 - bitwise operators
-- non-deterministic functions in formulas: `random()` and `now()` are provided as explicit *inputs*, not hidden effects
+- non-deterministic functions in formulas: `random()` and `now()` are provided as explicit _inputs_, not hidden effects
 
 `==` is defined as strict equality, so the JavaScript `==`/`===` distinction disappears. `=` is never valid inside an expression, which removes a whole class of assignment-versus-comparison bugs.
 
@@ -401,7 +401,7 @@ Every formula sits at one of three levels. Each level evaluates in a different c
     activeCustomers  = COUNT(Customers[active])
     topProducts      = TOP(Products, 5, by: marginPct)
 
-The level is determined by *where the formula is declared*. Authors don't label it.
+The level is determined by _where the formula is declared_. Authors don't label it.
 
 ### 7.3 Name resolution and scope
 
@@ -431,18 +431,18 @@ So the rule is strict. **If a bare name inside a predicate matches a column on b
 
 Sheets and relations are first-class collections. The core operations are:
 
-| Form                          | Meaning                                         |
-|-------------------------------|-------------------------------------------------|
-| `Sheet`                       | all rows                                        |
-| `Sheet[pred]`                 | rows where `pred` holds (the `WHERE` form)      |
-| `coll.column`                 | the list of that column's values (projection)   |
-| `coll.where(x => …)`          | lambda form of a filter                         |
-| `coll.map(x => …)`            | pure projection to a new list                   |
-| `SORT(coll, by: …)`           | ordered copy                                    |
-| `UNIQUE(list)`                | distinct values                                 |
-| `GROUP(coll, by: …)`          | list of `{ key, rows }` records                 |
-| `FIRST(coll)`, `ONE(coll)`    | the first element; exactly one element (error if not exactly one) |
-| `LOOKUP(Sheet, key)`          | a row by key (the semantic `VLOOKUP`)           |
+| Form                       | Meaning                                                           |
+| -------------------------- | ----------------------------------------------------------------- |
+| `Sheet`                    | all rows                                                          |
+| `Sheet[pred]`              | rows where `pred` holds (the `WHERE` form)                        |
+| `coll.column`              | the list of that column's values (projection)                     |
+| `coll.where(x => …)`       | lambda form of a filter                                           |
+| `coll.map(x => …)`         | pure projection to a new list                                     |
+| `SORT(coll, by: …)`        | ordered copy                                                      |
+| `UNIQUE(list)`             | distinct values                                                   |
+| `GROUP(coll, by: …)`       | list of `{ key, rows }` records                                   |
+| `FIRST(coll)`, `ONE(coll)` | the first element; exactly one element (error if not exactly one) |
+| `LOOKUP(Sheet, key)`       | a row by key (the semantic `VLOOKUP`)                             |
 
 This matches the prose forms people already use:
 
@@ -503,7 +503,7 @@ So A1 support lives **outside the runtime**. The engine has no compatibility mod
 - rewrites regular patterns into names; for example, `=B2*C2` filled down column D becomes `total = quantity * unitPrice`
 - recognizes structures such as horizontal time series and proposes a relational shape for them
 - coerces messy cells into typed `InvalidInput` values (§5.8) rather than discarding them
-- reports anything it cannot translate for human review *before* conversion, instead of leaving it behind as A1
+- reports anything it cannot translate for human review _before_ conversion, instead of leaving it behind as A1
 
 Its output is ordinary DataCalculator source that must pass the type checker like any other workbook. Editors can route formulas pasted from Excel or Google Sheets through the same translator.
 
@@ -942,19 +942,19 @@ Requests in prose map directly onto model edits. "Make the assumptions adjustabl
 
 An independent review of this design from six perspectives (technical architecture, UX and authoring, spreadsheet migration, security, business adoption, and AI authoring) found the reactive relational model sound. Agreement was high, about 0.91 on a 0–1 scale against a 0.70 threshold. The tensions it surfaced were almost entirely about v1 scope and boundary ergonomics, not about fundamentals. Several of the questions below now have proposed answers as a result.
 
-1. **Formula syntax for definitions.** *Resolved.* Definitions keep the statement form, `total = quantity * unitPrice`. `=` already never appears inside expressions (§7.1), so a separate `:=` adds ceremony without removing a real ambiguity. Optional result-type annotations (`margin: money(USD) = price - cost`, §5.3) give documentation and verification value without making the syntax heavier.
+1. **Formula syntax for definitions.** _Resolved._ Definitions keep the statement form, `total = quantity * unitPrice`. `=` already never appears inside expressions (§7.1), so a separate `:=` adds ceremony without removing a real ambiguity. Optional result-type annotations (`margin: money(USD) = price - cost`, §5.3) give documentation and verification value without making the syntax heavier.
 
-2. **Lambda reach and named helpers.** Single-expression lambdas are pure and terminating over finite collections. Named helpers would stop people copying a complex formula across sheets, for example `fn bmi(w, h) = w / h ** 2`. The cost is type-checker complexity: inferring polymorphic types over dimensional units and row records is a substantial piece of compiler work. That argues for deferring helpers to v2. *Proposed resolution:* allow non-recursive scalar helpers in v1 only if their parameter and return types are explicitly annotated, which avoids type inference over units entirely. The fallback is to treat them as hygienically expanded macros over the AST. Recursion stays forbidden either way.
+2. **Lambda reach and named helpers.** Single-expression lambdas are pure and terminating over finite collections. Named helpers would stop people copying a complex formula across sheets, for example `fn bmi(w, h) = w / h ** 2`. The cost is type-checker complexity: inferring polymorphic types over dimensional units and row records is a substantial piece of compiler work. That argues for deferring helpers to v2. _Proposed resolution:_ allow non-recursive scalar helpers in v1 only if their parameter and return types are explicitly annotated, which avoids type inference over units entirely. The fallback is to treat them as hygienically expanded macros over the AST. Recursion stays forbidden either way.
 
-3. **Reference integrity.** *Resolved default.* Deleting a referenced row makes dependents evaluate to a typed `NotFound` error (§5.5). Deletes never cascade silently. Whether individual `ref` columns may opt in to `restrict` (block the deletion) or `nullify` remains open. Cascade is excluded.
+3. **Reference integrity.** _Resolved default._ Deleting a referenced row makes dependents evaluate to a typed `NotFound` error (§5.5). Deletes never cascade silently. Whether individual `ref` columns may opt in to `restrict` (block the deletion) or `nullify` remains open. Cascade is excluded.
 
-4. **Currency conversion.** *Resolved.* Exchange rates are external, time-varying data and stay out of the core language. They are modeled as an ordinary sheet supplied by the host and used through standard relational lookups, so conversion is just another formula over a `Rates` sheet.
+4. **Currency conversion.** _Resolved._ Exchange rates are external, time-varying data and stay out of the core language. They are modeled as an ordinary sheet supplied by the host and used through standard relational lookups, so conversion is just another formula over a `Rates` sheet.
 
 5. **Units registry.** Should there be a fixed built-in set plus user-defined units? v1 restricts itself to linear multiplicative units. How to handle affine and logarithmic units, such as temperature offsets and decibels, is still open.
 
-6. **View language.** *Direction set.* A minimal, fixed declarative vocabulary (`form`, `table`, `value`) for fenced blocks and untrusted or AI-generated content (§9.5). Custom layouts stay in standard HTML, and adapter hooks connect third-party grids and charts (§9.6). The vocabulary should resist growing into a widget framework.
+6. **View language.** _Direction set._ A minimal, fixed declarative vocabulary (`form`, `table`, `value`) for fenced blocks and untrusted or AI-generated content (§9.5). Custom layouts stay in standard HTML, and adapter hooks connect third-party grids and charts (§9.6). The vocabulary should resist growing into a widget framework.
 
-7. **Naming.** *Direction agreed; name open.* "DataCalculator" describes the purpose but sounds like a legacy enterprise utility, and it suggests a spreadsheet clone rather than a model with views. The review agreed on a web-native name that fits the Markdown and web ecosystem. Candidates include *Sheetless*, *CalcML*, *Formulas*, and *LiveModel*. This document keeps the working name until the choice is made.
+7. **Naming.** _Direction agreed; name open._ "DataCalculator" describes the purpose but sounds like a legacy enterprise utility, and it suggests a spreadsheet clone rather than a model with views. The review agreed on a web-native name that fits the Markdown and web ecosystem. Candidates include _Sheetless_, _CalcML_, _Formulas_, and _LiveModel_. This document keeps the working name until the choice is made.
 
 ---
 

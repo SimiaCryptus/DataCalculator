@@ -2,8 +2,16 @@ import { isError, isRef, type Diagnostic, type Value } from '../core/types';
 import type { Workbook } from '../engine/workbook';
 import { formatValue } from '../format';
 import {
-  buildView, cellPath, declaredViews, fromDisplay,
-  type ControlKind, type FormTree, type NewRowField, type TableTree, type ValueTree, type ViewDecl,
+  buildView,
+  cellPath,
+  declaredViews,
+  fromDisplay,
+  type ControlKind,
+  type FormTree,
+  type NewRowField,
+  type TableTree,
+  type ValueTree,
+  type ViewDecl,
 } from '../view';
 import { setSafeAttr } from './safe';
 
@@ -13,29 +21,53 @@ export interface Mounted {
   destroy(): void;
 }
 
-export interface MountOptions { locale?: string }
+export interface MountOptions {
+  locale?: string;
+}
 
-export interface Part { el: HTMLElement; update(): void; diagnostics: Diagnostic[] }
+export interface Part {
+  el: HTMLElement;
+  update(): void;
+  diagnostics: Diagnostic[];
+}
 
 type Ctl = HTMLInputElement | HTMLSelectElement;
-interface Fmt { format?: string | undefined; currency?: string | undefined }
+interface Fmt {
+  format?: string | undefined;
+  currency?: string | undefined;
+}
 
 let uid = 0;
 
 /** Write a value as text only, with error markers (§9.4, §10.4). */
 export function show(el: HTMLElement, v: Value, fmt: Fmt, locale?: string): void {
   el.textContent = formatValue(v, fmt.format, {
-    ...(fmt.currency ? { currency: fmt.currency } : {}), ...(locale ? { locale } : {}),
+    ...(fmt.currency ? { currency: fmt.currency } : {}),
+    ...(locale ? { locale } : {}),
   });
-  if (isError(v)) { setSafeAttr(el, 'aria-invalid', 'true'); setSafeAttr(el, 'data-error', v.message); }
-  else { setSafeAttr(el, 'aria-invalid', null); setSafeAttr(el, 'data-error', null); }
+  if (isError(v)) {
+    setSafeAttr(el, 'aria-invalid', 'true');
+    setSafeAttr(el, 'data-error', v.message);
+  } else {
+    setSafeAttr(el, 'aria-invalid', null);
+    setSafeAttr(el, 'data-error', null);
+  }
 }
 
 function fillOptions(doc: Document, s: HTMLSelectElement, options: string[], blank: boolean): void {
   const cur = s.value;
   s.replaceChildren();
-  if (blank) { const o = doc.createElement('option'); o.value = ''; s.append(o); }
-  for (const x of options) { const o = doc.createElement('option'); o.value = x; o.textContent = x; s.append(o); }
+  if (blank) {
+    const o = doc.createElement('option');
+    o.value = '';
+    s.append(o);
+  }
+  for (const x of options) {
+    const o = doc.createElement('option');
+    o.value = x;
+    o.textContent = x;
+    s.append(o);
+  }
   s.value = cur;
 }
 
@@ -51,13 +83,15 @@ function makeControl(doc: Document, kind: ControlKind, options: string[]): Ctl {
   return i;
 }
 
-const readCtl = (c: Ctl): string | boolean => (c instanceof HTMLInputElement && c.type === 'checkbox' ? c.checked : c.value);
+const readCtl = (c: Ctl): string | boolean =>
+  c instanceof HTMLInputElement && c.type === 'checkbox' ? c.checked : c.value;
 function writeCtl(c: Ctl, display: string, value: Value): void {
-  if (c instanceof HTMLInputElement && c.type === 'checkbox') c.checked = value === true; else c.value = display;
+  if (c instanceof HTMLInputElement && c.type === 'checkbox') c.checked = value === true;
+  else c.value = display;
 }
 function refIds(wb: Workbook, sheet: string): string[] {
   const v = wb.get(sheet);
-  return Array.isArray(v) ? (v as Value[]).filter(isRef).map(r => r.id) : [];
+  return Array.isArray(v) ? (v as Value[]).filter(isRef).map((r) => r.id) : [];
 }
 function button(doc: Document, text: string): HTMLButtonElement {
   const b = doc.createElement('button');
@@ -69,7 +103,7 @@ function button(doc: Document, text: string): HTMLButtonElement {
 function renderForm(wb: Workbook, decl: Extract<ViewDecl, { kind: 'form' }>, doc: Document, opts: MountOptions): Part {
   const root = doc.createElement('form');
   root.className = 'dc-form';
-  root.addEventListener('submit', e => e.preventDefault());
+  root.addEventListener('submit', (e) => { e.preventDefault(); });
   const built = buildView(wb, decl);
   const initial = built.tree as FormTree;
   const controls = new Map<string, { ctl: Ctl; msg: HTMLElement }>();
@@ -89,7 +123,9 @@ function renderForm(wb: Workbook, decl: Extract<ViewDecl, { kind: 'form' }>, doc
     msg.className = 'dc-issue';
     msg.id = `dc-issue-${++uid}`;
     setSafeAttr(ctl, 'aria-describedby', msg.id);
-    const commit = (): void => { wb.set(f.name, fromDisplay(f.type, readCtl(ctl))); };
+    const commit = (): void => {
+      wb.set(f.name, fromDisplay(f.type, readCtl(ctl)));
+    };
     ctl.addEventListener(f.control === 'number' || f.control === 'text' ? 'input' : 'change', commit);
     label.append(text, ctl, msg);
     root.append(label);
@@ -116,23 +152,36 @@ function renderForm(wb: Workbook, decl: Extract<ViewDecl, { kind: 'form' }>, doc
       c.msg.textContent = f.issues.join('; ');
       setSafeAttr(c.ctl, 'aria-invalid', f.issues.length ? 'true' : null);
     }
-    t.outputs.forEach((o, i) => { const el = outs[i]; if (el) show(el, o.value, o, opts.locale); });
+    t.outputs.forEach((o, i) => {
+      const el = outs[i];
+      if (el) show(el, o.value, o, opts.locale);
+    });
   };
   update();
   return { el: root, update, diagnostics: built.diagnostics };
 }
 
-export interface TableOptions extends MountOptions { editable?: ReadonlySet<string>; into?: HTMLTableElement }
+export interface TableOptions extends MountOptions {
+  editable?: ReadonlySet<string>;
+  into?: HTMLTableElement;
+}
 
 /** Editable grid (§9.3). Sorting and filtering would be view state; edits go through `wb.set`. */
-export function renderTable(wb: Workbook, decl: Extract<ViewDecl, { kind: 'table' }>, doc: Document, opts: TableOptions = {}): Part {
+export function renderTable(
+  wb: Workbook,
+  decl: Extract<ViewDecl, { kind: 'table' }>,
+  doc: Document,
+  opts: TableOptions = {},
+): Part {
   const table = opts.into ?? doc.createElement('table');
   table.replaceChildren();
   table.classList.add('dc-table');
   const caption = doc.createElement('caption');
   caption.className = 'dc-status';
   caption.setAttribute('aria-live', 'polite');
-  const thead = doc.createElement('thead'), tbody = doc.createElement('tbody'), tfoot = doc.createElement('tfoot');
+  const thead = doc.createElement('thead'),
+    tbody = doc.createElement('tbody'),
+    tfoot = doc.createElement('tfoot');
   table.append(caption, thead, tbody, tfoot);
   const build = (): { tree: TableTree; diagnostics: Diagnostic[] } => {
     const b = buildView(wb, decl, opts.editable ? { editable: opts.editable } : {});
@@ -142,11 +191,20 @@ export function renderTable(wb: Workbook, decl: Extract<ViewDecl, { kind: 'table
   let tree = first.tree;
   const guard = (f: () => void): void => {
     caption.textContent = '';
-    try { f(); } catch (e) { caption.textContent = e instanceof Error ? e.message : String(e); }
+    try {
+      f();
+    } catch (e) {
+      caption.textContent = e instanceof Error ? e.message : String(e);
+    }
   };
 
   const hr = doc.createElement('tr');
-  for (const c of tree.columns) { const th = doc.createElement('th'); th.scope = 'col'; th.textContent = c.label; hr.append(th); }
+  for (const c of tree.columns) {
+    const th = doc.createElement('th');
+    th.scope = 'col';
+    th.textContent = c.label;
+    hr.append(th);
+  }
   hr.append(doc.createElement('th'));
   thead.append(hr);
 
@@ -154,7 +212,8 @@ export function renderTable(wb: Workbook, decl: Extract<ViewDecl, { kind: 'table
     const active = doc.activeElement;
     let refocus: [string, string] | undefined;
     if (active instanceof HTMLElement && tbody.contains(active)) {
-      const r = active.getAttribute('data-dc-row'), c = active.getAttribute('data-dc-col');
+      const r = active.getAttribute('data-dc-row'),
+        c = active.getAttribute('data-dc-col');
       if (r !== null && c !== null) refocus = [r, c];
     }
     tbody.replaceChildren();
@@ -173,7 +232,7 @@ export function renderTable(wb: Workbook, decl: Extract<ViewDecl, { kind: 'table
           setSafeAttr(ctl, 'data-dc-col', String(ci));
           setSafeAttr(ctl, 'aria-invalid', cell.issues.length ? 'true' : null);
           setSafeAttr(ctl, 'data-error', cell.issues.length ? cell.issues.join('; ') : null);
-          ctl.addEventListener('change', () => guard(() => wb.set(target, fromDisplay(col.type, readCtl(ctl)))));
+          ctl.addEventListener('change', () => { guard(() => { wb.set(target, fromDisplay(col.type, readCtl(ctl))); }); });
           td.append(ctl);
         } else {
           const span = doc.createElement('span');
@@ -187,7 +246,7 @@ export function renderTable(wb: Workbook, decl: Extract<ViewDecl, { kind: 'table
           f.textContent = ` formula: ${formatValue(cell.formulaValue ?? null, col.format, col.currency ? { currency: col.currency } : {})} `;
           const clr = button(doc, 'Clear');
           setSafeAttr(clr, 'aria-label', `Clear override of ${col.label}, row ${row.id}`);
-          clr.addEventListener('click', () => guard(() => wb.set(cellPath(tree.sheet, row.id, col.path), null)));
+          clr.addEventListener('click', () => { guard(() => { wb.set(cellPath(tree.sheet, row.id, col.path), null); }); });
           td.append(f, clr);
         }
         tr.append(td);
@@ -195,14 +254,17 @@ export function renderTable(wb: Workbook, decl: Extract<ViewDecl, { kind: 'table
       const act = doc.createElement('td');
       const del = button(doc, 'Remove');
       setSafeAttr(del, 'aria-label', `Remove row ${row.id}`);
-      del.addEventListener('click', () => guard(() => wb.removeRow(tree.sheet, row.id)));
+      del.addEventListener('click', () => { guard(() => { wb.removeRow(tree.sheet, row.id); }); });
       act.append(del);
       tr.append(act);
       tbody.append(tr);
     }
     if (refocus) {
       for (const e of Array.from(tbody.querySelectorAll<HTMLElement>('[data-dc-col]'))) {
-        if (e.getAttribute('data-dc-row') === refocus[0] && e.getAttribute('data-dc-col') === refocus[1]) { e.focus(); break; }
+        if (e.getAttribute('data-dc-row') === refocus[0] && e.getAttribute('data-dc-col') === refocus[1]) {
+          e.focus();
+          break;
+        }
       }
     }
   };
@@ -222,12 +284,16 @@ export function renderTable(wb: Workbook, decl: Extract<ViewDecl, { kind: 'table
       newInputs.push([f, ctl]);
     }
     const add = button(doc, 'Add row');
-    add.addEventListener('click', () => guard(() => {
-      const row: Record<string, unknown> = {};
-      for (const [f, c] of newInputs) { const v = fromDisplay(f.type, readCtl(c)); if (v !== null) row[f.name] = v; }
-      wb.addRow(tree.sheet, row);
-      for (const [, c] of newInputs) writeCtl(c, '', null);
-    }));
+    add.addEventListener('click', () => { guard(() => {
+        const row: Record<string, unknown> = {};
+        for (const [f, c] of newInputs) {
+          const v = fromDisplay(f.type, readCtl(c));
+          if (v !== null) row[f.name] = v;
+        }
+        wb.addRow(tree.sheet, row);
+        for (const [, c] of newInputs) writeCtl(c, '', null);
+      }); },
+    );
     td.append(add);
     tr.append(td);
     tfoot.append(tr);
@@ -237,14 +303,20 @@ export function renderTable(wb: Workbook, decl: Extract<ViewDecl, { kind: 'table
     tree = build().tree;
     renderRows();
     for (const [f, c] of newInputs) {
-      if (f.refTarget && c instanceof HTMLSelectElement && doc.activeElement !== c) fillOptions(doc, c, refIds(wb, f.refTarget), true);
+      if (f.refTarget && c instanceof HTMLSelectElement && doc.activeElement !== c)
+        fillOptions(doc, c, refIds(wb, f.refTarget), true);
     }
   };
   renderRows();
   return { el: table, update, diagnostics: first.diagnostics };
 }
 
-function renderValue(wb: Workbook, decl: Extract<ViewDecl, { kind: 'value' }>, doc: Document, opts: MountOptions): Part {
+function renderValue(
+  wb: Workbook,
+  decl: Extract<ViewDecl, { kind: 'value' }>,
+  doc: Document,
+  opts: MountOptions,
+): Part {
   const p = doc.createElement('p');
   p.className = 'dc-value';
   const label = doc.createElement('span');
@@ -263,9 +335,12 @@ function renderValue(wb: Workbook, decl: Extract<ViewDecl, { kind: 'value' }>, d
 
 export function renderView(wb: Workbook, decl: ViewDecl, doc: Document, opts: MountOptions = {}): Part {
   switch (decl.kind) {
-    case 'form': return renderForm(wb, decl, doc, opts);
-    case 'table': return renderTable(wb, decl, doc, opts);
-    case 'value': return renderValue(wb, decl, doc, opts);
+    case 'form':
+      return renderForm(wb, decl, doc, opts);
+    case 'table':
+      return renderTable(wb, decl, doc, opts);
+    case 'value':
+      return renderValue(wb, decl, doc, opts);
   }
 }
 
@@ -275,26 +350,35 @@ export function mount(wb: Workbook, el: Element, opts: MountOptions = {}): Mount
   const { decls, diagnostics } = declaredViews(wb);
   const root = doc.createElement('div');
   root.className = 'datacalc';
-  const parts = decls.map(d => renderView(wb, d, doc, opts));
+  const parts = decls.map((d) => renderView(wb, d, doc, opts));
   const errs = [
-    ...wb.diagnostics.filter(d => d.severity === 'error'),
+    ...wb.diagnostics.filter((d) => d.severity === 'error'),
     ...diagnostics,
-    ...parts.flatMap(p => p.diagnostics),
+    ...parts.flatMap((p) => p.diagnostics),
   ];
   if (errs.length) {
     const ul = doc.createElement('ul');
     ul.className = 'dc-diagnostics';
     ul.setAttribute('role', 'alert');
-    for (const d of errs) { const li = doc.createElement('li'); li.textContent = d.message; ul.append(li); }
+    for (const d of errs) {
+      const li = doc.createElement('li');
+      li.textContent = d.message;
+      ul.append(li);
+    }
     root.append(ul);
   }
-  root.append(...parts.map(p => p.el));
+  root.append(...parts.map((p) => p.el));
   el.append(root);
-  const update = (): void => { for (const p of parts) p.update(); };
+  const update = (): void => {
+    for (const p of parts) p.update();
+  };
   const unsub = wb.on('change', update);
   return {
     workbook: wb,
     update,
-    destroy() { unsub(); root.remove(); },
+    destroy() {
+      unsub();
+      root.remove();
+    },
   };
 }

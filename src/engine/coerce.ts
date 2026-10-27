@@ -20,7 +20,8 @@ export function coerce(type: string | undefined, v: unknown): Value {
       if (!Number.isFinite(x)) return err('InvalidInput', `"${s}" is not a valid ${base}`, v);
       n = s.endsWith('%') ? x / 100 : x;
     } else return err('InvalidInput', `Expected ${base}`, String(v));
-    if (base.startsWith('integer') && !Number.isInteger(n)) return err('InvalidInput', `${n} is not an integer`, String(v));
+    if (base.startsWith('integer') && !Number.isInteger(n))
+      return err('InvalidInput', `${n} is not an integer`, String(v));
     return n;
   }
   if (base === 'boolean') {
@@ -31,12 +32,12 @@ export function coerce(type: string | undefined, v: unknown): Value {
   }
   const enumMatch = /^enum\((.*)\)$/.exec(base);
   if (enumMatch) {
-    const allowed = enumMatch[1]!.split(',').map(s => s.trim().replace(/^["']|["']$/g, ''));
+    const allowed = enumMatch[1]!.split(',').map((s) => s.trim().replace(/^["']|["']$/g, ''));
     const s = String(v);
     return allowed.includes(s) ? s : err('InvalidInput', `"${s}" is not one of ${allowed.join(', ')}`, s);
   }
   if (base === 'string' || base.startsWith('ref ') || base.startsWith('date') || base === 'time') return String(v);
   if (typeof v === 'number' || typeof v === 'string' || typeof v === 'boolean') return v;
-  if (Array.isArray(v)) return v.map(x => coerce(undefined, x));
+  if (Array.isArray(v)) return v.map((x) => coerce(undefined, x));
   return err('InvalidInput', 'Unsupported value', String(v));
 }

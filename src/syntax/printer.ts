@@ -25,17 +25,28 @@ export function printSource(decls: readonly Decl[], inputValue?: (name: string) 
     switch (d.k) {
       case 'param': {
         const rhs = (d.input ? inputValue?.(d.name) : undefined) ?? formatExpr(d.expr);
-        blocks.push({ sheet: false, text: `${d.input ? 'input ' : ''}${d.name}${d.type ? `: ${d.type}` : ''} = ${rhs}${printOpts(d.opts)}` });
+        blocks.push({
+          sheet: false,
+          text: `${d.input ? 'input ' : ''}${d.name}${d.type ? `: ${d.type}` : ''} = ${rhs}${printOpts(d.opts)}`,
+        });
         break;
       }
       case 'sheet': {
-        const lines = d.columns.map(c =>
-          `  ${c.key ? 'key ' : ''}${c.name}${c.type ? `: ${c.type}` : ''}${c.expr ? ` = ${formatExpr(c.expr)}` : ''}${printOpts(c.opts)}`);
-        blocks.push({ sheet: true, text: `sheet ${d.name}${d.orderedBy ? ` ordered by ${d.orderedBy}` : ''} {\n${lines.join('\n')}${lines.length ? '\n' : ''}}` });
+        const lines = d.columns.map(
+          (c) =>
+            `  ${c.key ? 'key ' : ''}${c.name}${c.type ? `: ${c.type}` : ''}${c.expr ? ` = ${formatExpr(c.expr)}` : ''}${printOpts(c.opts)}`,
+        );
+        blocks.push({
+          sheet: true,
+          text: `sheet ${d.name}${d.orderedBy ? ` ordered by ${d.orderedBy}` : ''} {\n${lines.join('\n')}${lines.length ? '\n' : ''}}`,
+        });
         break;
       }
-      case 'constraint': blocks.push({ sheet: false, text: `constraint ${formatExpr(d.expr)}` }); break;
-      default: blocks.push({ sheet: false, text: d.src });
+      case 'constraint':
+        blocks.push({ sheet: false, text: `constraint ${formatExpr(d.expr)}` });
+        break;
+      default:
+        blocks.push({ sheet: false, text: d.src });
     }
   }
   let out = '';

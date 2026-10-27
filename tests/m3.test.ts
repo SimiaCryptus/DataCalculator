@@ -36,7 +36,10 @@ const rows = {
   Products: [{ id: 'P1', name: 'Widget', price: 10 }],
   Customers: [{ id: 'C1', name: 'Ada', discount: 0.1 }],
   Orders: [{ id: 'A-1', customer: 'C1' }],
-  OrderLines: [{ order: 'A-1', product: 'P1', quantity: 3 }, { order: 'A-1', product: 'P1', quantity: 2 }],
+  OrderLines: [
+    { order: 'A-1', product: 'P1', quantity: 3 },
+    { order: 'A-1', product: 'P1', quantity: 2 },
+  ],
 };
 
 describe('text syntax', () => {
@@ -47,9 +50,13 @@ describe('text syntax', () => {
   });
 
   it('reaches a fixed point after one pass', () => {
-    for (const src of [INVOICE, 'sheet L ordered by d {\n  d: date\n  x: number\n  b = (prev?.b ?? 0) + x\n}', 'x = "a\\"b\\nc"\nvariable p in [1, 2]\ngoal minimize(x)']) {
+    for (const src of [
+      INVOICE,
+      'sheet L ordered by d {\n  d: date\n  x: number\n  b = (prev?.b ?? 0) + x\n}',
+      'x = "a\\"b\\nc"\nvariable p in [1, 2]\ngoal minimize(x)',
+    ]) {
       const once = load(src).toSource();
-      expect(load(once).diagnostics.filter(d => d.severity === 'error')).toEqual([]);
+      expect(load(once).diagnostics.filter((d) => d.severity === 'error')).toEqual([]);
       expect(load(once).toSource()).toBe(once);
     }
   });
@@ -68,7 +75,7 @@ describe('canonical JSON', () => {
     expect(j.sheets!['OrderLines']!.rows![0]).toMatchObject({ _id: '#1', order: 'A-1' });
     expect(j.sheets!['Orders']!.overrides).toEqual({ 'A-1': { discount: 2 } });
     const wb2 = load(j);
-    expect(wb2.diagnostics.filter(d => d.severity === 'error')).toEqual([]);
+    expect(wb2.diagnostics.filter((d) => d.severity === 'error')).toEqual([]);
     expect(wb2.toJSON()).toEqual(j);
     expect(wb2.get('Orders["A-1"].total')).toBe(48);
     expect(wb2.isOverridden('Orders["A-1"].discount')).toBe(true);
@@ -91,7 +98,7 @@ describe('canonical JSON', () => {
       params: { a: { formula: '1\ninput evil: number = 1' }, 'b = 2\nc': { formula: '3' }, ok: { formula: '4' } },
     };
     const wb = load(j);
-    expect(wb.diagnostics.filter(d => d.code === 'DC4003-bad-json')).toHaveLength(2);
+    expect(wb.diagnostics.filter((d) => d.code === 'DC4003-bad-json')).toHaveLength(2);
     expect(() => wb.get('evil')).toThrow();
     expect(wb.get('ok')).toBe(4);
   });

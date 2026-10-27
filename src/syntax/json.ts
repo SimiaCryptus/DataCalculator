@@ -3,8 +3,19 @@ import { formatExpr } from '../language/format';
 import { parseExpr } from '../language/parser';
 
 export type CanonicalOpts = Record<string, string | true>;
-export interface CanonicalParam { input?: true; type?: string; formula: string; opts?: CanonicalOpts }
-export interface CanonicalColumn { type?: string; key?: true; formula?: string; default?: string; opts?: CanonicalOpts }
+export interface CanonicalParam {
+  input?: true;
+  type?: string;
+  formula: string;
+  opts?: CanonicalOpts;
+}
+export interface CanonicalColumn {
+  type?: string;
+  key?: true;
+  formula?: string;
+  default?: string;
+  opts?: CanonicalOpts;
+}
 export interface CanonicalSheet {
   orderedBy?: string;
   columns: Record<string, CanonicalColumn>;
@@ -38,25 +49,44 @@ const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object
  */
 export function jsonToSource(json: CanonicalJson): FromJson {
   const diagnostics: Diagnostic[] = [];
-  const bad = (message: string): void => { diagnostics.push({ severity: 'error', phase: 'data', code: 'DC4003-bad-json', message }); };
+  const bad = (message: string): void => {
+    diagnostics.push({ severity: 'error', phase: 'data', code: 'DC4003-bad-json', message });
+  };
   const name = (n: string, what: string): boolean => IDENT.test(n) || (bad(`Invalid name "${n}" in ${what}`), false);
   const fx = (src: unknown, what: string): string | undefined => {
-    if (typeof src !== 'string') { bad(`${what}: expected formula text`); return undefined; }
-    try { return formatExpr(parseExpr(src)); }
-    catch (e) { if (e instanceof DcError) { bad(`${what}: ${e.diagnostic.message}`); return undefined; } throw e; }
+    if (typeof src !== 'string') {
+      bad(`${what}: expected formula text`);
+      return undefined;
+    }
+    try {
+      return formatExpr(parseExpr(src));
+    } catch (e) {
+      if (e instanceof DcError) {
+        bad(`${what}: ${e.diagnostic.message}`);
+        return undefined;
+      }
+      throw e;
+    }
   };
   const type = (t: unknown, what: string): string | null => {
     if (t === undefined) return '';
     if (typeof t === 'string' && TYPE.test(t)) return `: ${t.trim()}`;
-    bad(`${what}: invalid type`); return null;
+    bad(`${what}: invalid type`);
+    return null;
   };
   const opts = (o: unknown, what: string): string | null => {
     if (o === undefined) return '';
-    if (!isObj(o)) { bad(`${what}: opts must be an object`); return null; }
+    if (!isObj(o)) {
+      bad(`${what}: opts must be an object`);
+      return null;
+    }
     const parts: string[] = [];
     for (const [k, v] of Object.entries(o)) {
       if (!name(k, what)) return null;
-      if (v === true) { parts.push(k); continue; }
+      if (v === true) {
+        parts.push(k);
+        continue;
+      }
       const f = fx(v, `${what} option ${k}`);
       if (f === undefined) return null;
       parts.push(`${k}: ${f}`);
@@ -64,8 +94,12 @@ export function jsonToSource(json: CanonicalJson): FromJson {
     return parts.length ? ` { ${parts.join(', ')} }` : '';
   };
 
-  if (!isObj(json)) { bad('Expected a canonical JSON object'); return { source: '', rows: {}, overrides: [], diagnostics }; }
-  if (typeof json.datacalc !== 'string' || !json.datacalc.startsWith('1.')) bad(`Unsupported datacalc version "${String(json.datacalc)}"`);
+  if (!isObj(json)) {
+    bad('Expected a canonical JSON object');
+    return { source: '', rows: {}, overrides: [], diagnostics };
+  }
+  if (typeof json.datacalc !== 'string' || !json.datacalc.startsWith('1.'))
+    bad(`Unsupported datacalc version "${String(json.datacalc)}"`);
 
   const lines: string[] = [];
   const rows: FromJson['rows'] = {};
@@ -74,35 +108,43 @@ export function jsonToSource(json: CanonicalJson): FromJson {
   for (const [pn, p] of Object.entries(isObj(json.params) ? json.params : {})) {
     const what = `param ${pn}`;
     if (!name(pn, 'params') || !isObj(p)) continue;
-    const t = type(p['type'], what), o = opts(p['opts'], what), f = fx(p['formula'], what);
+    const t = type(p.type, what),
+      o = opts(p.opts, what),
+      f = fx(p.formula, what);
     if (t === null || o === null || f === undefined) continue;
-    lines.push(`${p['input'] === true ? 'input ' : ''}${pn}${t} = ${f}${o}`);
+    lines.push(`${p.input === true ? 'input ' : ''}${pn}${t} = ${f}${o}`);
   }
 
   for (const [sn, sh] of Object.entries(isObj(json.sheets) ? json.sheets : {})) {
     if (!name(sn, 'sheets') || !isObj(sh)) continue;
-    const ord = sh['orderedBy'];
+    const ord = sh.orderedBy;
     if (ord !== undefined && (typeof ord !== 'string' || !name(ord, `sheet ${sn}`))) continue;
     const members: string[] = [];
-    for (const [cn, c] of Object.entries(isObj(sh['columns']) ? sh['columns'] : {})) {
+    for (const [cn, c] of Object.entries(isObj(sh.columns) ? sh.columns : {})) {
       const what = `column ${sn}.${cn}`;
       if (!name(cn, `sheet ${sn}`) || !isObj(c)) continue;
-      const t = type(c['type'], what), o = opts(c['opts'], what);
+      const t = type(c.type, what),
+        o = opts(c.opts, what);
       if (t === null || o === null) continue;
       let rhs = '';
-      const f = c['formula'] ?? c['default'];
-      if (f !== undefined) { const x = fx(f, what); if (x === undefined) continue; rhs = ` = ${x}`; }
-      members.push(`  ${c['key'] === true ? 'key ' : ''}${cn}${t}${rhs}${o}`);
+      const f = c.formula ?? c.default;
+      if (f !== undefined) {
+        const x = fx(f, what);
+        if (x === undefined) continue;
+        rhs = ` = ${x}`;
+      }
+      members.push(`  ${c.key === true ? 'key ' : ''}${cn}${t}${rhs}${o}`);
     }
     lines.push(`sheet ${sn}${ord ? ` ordered by ${ord}` : ''} {\n${members.join('\n')}\n}`);
-    const r = sh['rows'];
+    const r = sh.rows;
     if (Array.isArray(r)) rows[sn] = r.filter(isObj);
     else if (r !== undefined) bad(`sheet ${sn}: rows must be an array`);
-    const ov = sh['overrides'];
+    const ov = sh.overrides;
     if (isObj(ov)) {
       for (const [id, cols] of Object.entries(ov)) {
         if (!isObj(cols)) continue;
-        for (const [col, value] of Object.entries(cols)) if (name(col, `overrides of ${sn}`)) overrides.push({ sheet: sn, id, col, value });
+        for (const [col, value] of Object.entries(cols))
+          if (name(col, `overrides of ${sn}`)) overrides.push({ sheet: sn, id, col, value });
       }
     }
   }

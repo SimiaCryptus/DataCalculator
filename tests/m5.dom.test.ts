@@ -2,7 +2,9 @@
 import { describe, expect, it } from 'vitest';
 import { load, mount, mountDocument, setSafeAttr } from '../src';
 
-const fire = (el: Element, type: string): void => { el.dispatchEvent(new Event(type, { bubbles: true })); };
+const fire = (el: Element, type: string): void => {
+  el.dispatchEvent(new Event(type, { bubbles: true }));
+};
 
 describe('fixed vocabulary rendering', () => {
   it('renders a form and keeps outputs live', () => {
@@ -25,7 +27,8 @@ describe('fixed vocabulary rendering', () => {
   });
 
   it('renders an editable grid with add and remove', () => {
-    const wb = load(`sheet Items {
+    const wb = load(
+      `sheet Items {
   key id: string
   label: string
   qty: integer { min: 1 }
@@ -34,7 +37,9 @@ describe('fixed vocabulary rendering', () => {
 }
 sum = SUM(Items.total)
 view table(Items)
-view value(sum)`, { rows: { Items: [{ id: 'a', label: '<b>x</b>', qty: 2, price: 3 }] } });
+view value(sum)`,
+      { rows: { Items: [{ id: 'a', label: '<b>x</b>', qty: 2, price: 3 }] } },
+    );
     const host = document.createElement('div');
     document.body.replaceChildren(host);
     mount(wb, host);
@@ -52,9 +57,13 @@ view value(sum)`, { rows: { Items: [{ id: 'a', label: '<b>x</b>', qty: 2, price:
     fire(q2, 'change');
     expect(host.querySelector('input[aria-label="Qty, row a"]')!.getAttribute('aria-invalid')).toBe('true');
 
-    const set = (label: string, v: string): void => { host.querySelector<HTMLInputElement>(`input[aria-label="${label}"]`)!.value = v; };
-    set('New id', 'b'); set('New qty', '1'); set('New price', '4');
-    [...host.querySelectorAll('button')].find(b => b.textContent === 'Add row')!.click();
+    const set = (label: string, v: string): void => {
+      host.querySelector<HTMLInputElement>(`input[aria-label="${label}"]`)!.value = v;
+    };
+    set('New id', 'b');
+    set('New qty', '1');
+    set('New price', '4');
+    [...host.querySelectorAll('button')].find((b) => b.textContent === 'Add row')!.click();
     expect(wb.get('sum')).toBe(4);
     host.querySelector<HTMLButtonElement>('button[aria-label="Remove row b"]')!.click();
     expect(wb.get('sum')).toBe(0);
@@ -79,7 +88,7 @@ describe('plain HTML grids and templates', () => {
       </script>
       <script type="application/json" data-calc-rows for="g">{"P":[{"id":"a","name":"A","price":3},{"id":"b","name":"B","price":10}]}</script>`;
     const [m] = mountDocument();
-    const cards = (): string[] => [...document.querySelectorAll('.card')].map(c => c.textContent ?? '');
+    const cards = (): string[] => [...document.querySelectorAll('.card')].map((c) => c.textContent ?? '');
     expect(cards()).toEqual(['B']);
     expect(document.querySelector('input[aria-label="Name, row a"]')).toBeNull();
 

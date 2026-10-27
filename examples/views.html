@@ -1,45 +1,53 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <title>DataCalculator: fixed views and grids</title>
-</head>
-<body>
-  <h1>Fixed vocabulary (no author markup)</h1>
-  <div data-calc-mount="mortgage"></div>
-  <script type="text/x-datacalc" for="mortgage">
-    input principal: money(USD) = 300000   { min: 0 }
-    input annualRate: percent   = 6.5%     { min: 0, max: 30% }
-    input years: integer        = 30       { min: 1, max: 50 }
-    payment = PMT(annualRate / 12, years * 12, -principal)
-    view form(principal, annualRate, years) -> payment
-  </script>
+  <head>
+    <meta charset="utf-8" />
+    <title>DataCalculator: fixed views and grids</title>
+  </head>
+  <body>
+    <h1>Fixed vocabulary (no author markup)</h1>
+    <div data-calc-mount="mortgage"></div>
+    <script type="text/x-datacalc" for="mortgage">
+      input principal: money(USD) = 300000   { min: 0 }
+      input annualRate: percent   = 6.5%     { min: 0, max: 30% }
+      input years: integer        = 30       { min: 1, max: 50 }
+      payment = PMT(annualRate / 12, years * 12, -principal)
+      view form(principal, annualRate, years) -> payment
+    </script>
 
-  <h1>Grid and cards in plain HTML</h1>
-  <form data-calc="shop">
-    <label>Markup factor <input type="number" name="factor" value="1.2" min="1" step="0.1"></label>
-    <table data-calc-sheet="Products" data-columns="name, cost, price, margin" data-editable="name, cost"></table>
-    <template data-calc-each="Products[margin > 3]">
-      <article><h3 data-bind="name"></h3><p>Margin: <span data-bind="margin" data-format="0.00"></span></p></article>
-    </template>
-    <pre data-calc-diagnostics></pre>
-  </form>
-  <script type="text/x-datacalc" for="shop">
-    sheet Products {
-      key id: string
-      name: string { required }
-      cost: number { min: 0 }
-      price = cost * factor
-      margin = price - cost
-    }
-  </script>
-  <script type="application/json" data-calc-rows for="shop">
-    { "Products": [ { "id": "p1", "name": "Widget", "cost": 10 }, { "id": "p2", "name": "Gadget", "cost": 25 } ] }
-  </script>
+    <h1>Grid and cards in plain HTML</h1>
+    <form data-calc="shop">
+      <label>Markup factor <input type="number" name="factor" value="1.2" min="1" step="0.1" /></label>
+      <table data-calc-sheet="Products" data-columns="name, cost, price, margin" data-editable="name, cost"></table>
+      <template data-calc-each="Products[margin > 3]">
+        <article>
+          <h3 data-bind="name"></h3>
+          <p>Margin: <span data-bind="margin" data-format="0.00"></span></p>
+        </article>
+      </template>
+      <pre data-calc-diagnostics></pre>
+    </form>
+    <script type="text/x-datacalc" for="shop">
+      sheet Products {
+        key id: string
+        name: string { required }
+        cost: number { min: 0 }
+        price = cost * factor
+        margin = price - cost
+      }
+    </script>
+    <script type="application/json" data-calc-rows for="shop">
+      {
+        "Products": [
+          { "id": "p1", "name": "Widget", "cost": 10 },
+          { "id": "p2", "name": "Gadget", "cost": 25 }
+        ]
+      }
+    </script>
 
-  <script type="module">
-    import { mountDocument } from '../src/index.ts';
-    mountDocument();
-  </script>
-</body>
+    <script type="module">
+      import { mountDocument } from '../src/index.ts';
+      mountDocument();
+    </script>
+  </body>
 </html>

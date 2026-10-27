@@ -1,7 +1,12 @@
 import { DcError } from '../core/types';
 import { lex, type Token } from './lexer';
 
-export interface CallExpr { t: 'call'; callee: Expr; args: Expr[]; named: Record<string, Expr> }
+export interface CallExpr {
+  t: 'call';
+  callee: Expr;
+  args: Expr[];
+  named: Record<string, Expr>;
+}
 
 export type Expr =
   | { t: 'num'; v: number; text: string }
@@ -23,11 +28,20 @@ export type Expr =
 
 /** Binary precedence and right-associativity. The ternary has precedence 1. */
 export const BIN: Record<string, [number, boolean]> = {
-  '??': [2, false], '||': [3, false], '&&': [4, false],
-  '==': [5, false], '!=': [5, false],
-  '<': [6, false], '<=': [6, false], '>': [6, false], '>=': [6, false],
-  '+': [7, false], '-': [7, false],
-  '*': [8, false], '/': [8, false], '%': [8, false],
+  '??': [2, false],
+  '||': [3, false],
+  '&&': [4, false],
+  '==': [5, false],
+  '!=': [5, false],
+  '<': [6, false],
+  '<=': [6, false],
+  '>': [6, false],
+  '>=': [6, false],
+  '+': [7, false],
+  '-': [7, false],
+  '*': [8, false],
+  '/': [8, false],
+  '%': [8, false],
   '**': [10, true],
 };
 
@@ -36,7 +50,10 @@ export const MATH_ALIASES = new Set(['round', 'abs', 'min', 'max', 'pow']);
 
 export function parseErr(message: string, t: Token, code = 'DC1101-syntax', suggestions?: string[]): DcError {
   return new DcError({
-    severity: 'error', phase: 'parse', code, message,
+    severity: 'error',
+    phase: 'parse',
+    code,
+    message,
     range: { start: t.pos, end: t.end, line: t.line, col: t.col },
     ...(suggestions ? { suggestions } : {}),
   });
@@ -51,9 +68,18 @@ export class ExprParser {
     if (this.depth > 0) while (this.toks[this.i]!.type === 'nl') this.i++;
     return this.toks[this.i]!;
   }
-  next(): Token { const t = this.cur(); this.i++; return t; }
-  skipNl(): void { while (this.toks[this.i]!.type === 'nl') this.i++; }
-  isOp(v: string): boolean { const t = this.cur(); return t.type === 'op' && t.value === v; }
+  next(): Token {
+    const t = this.cur();
+    this.i++;
+    return t;
+  }
+  skipNl(): void {
+    while (this.toks[this.i]!.type === 'nl') this.i++;
+  }
+  isOp(v: string): boolean {
+    const t = this.cur();
+    return t.type === 'op' && t.value === v;
+  }
   expect(v: string): Token {
     const t = this.cur();
     if (!(t.type === 'op' && t.value === v)) throw parseErr(`Expected "${v}" but found "${t.value || t.type}"`, t);
@@ -61,7 +87,9 @@ export class ExprParser {
     return t;
   }
 
-  parse(): Expr { return this.expr(0); }
+  parse(): Expr {
+    return this.expr(0);
+  }
 
   expr(min: number): Expr {
     let left = this.prefix();
@@ -100,7 +128,7 @@ export class ExprParser {
     if (t.type === 'op' && (t.value === '-' || t.value === '!' || t.value === '+')) {
       this.i++;
       const e = this.expr(9);
-      return t.value === '+' ? e : { t: 'un', op: t.value as '-' | '!', e };
+      return t.value === '+' ? e : { t: 'un', op: t.value, e };
     }
     return this.postfix(this.primary());
   }
@@ -111,17 +139,23 @@ export class ExprParser {
     if (t.type === 'str') return { t: 'str', v: t.value };
     if (t.type === 'ident') {
       switch (t.value) {
-        case 'true': return { t: 'bool', v: true };
-        case 'false': return { t: 'bool', v: false };
-        case 'null': return { t: 'null' };
-        case 'this': return { t: 'this' };
-        case 'it': return { t: 'it' };
+        case 'true':
+          return { t: 'bool', v: true };
+        case 'false':
+          return { t: 'bool', v: false };
+        case 'null':
+          return { t: 'null' };
+        case 'this':
+          return { t: 'this' };
+        case 'it':
+          return { t: 'it' };
         case 'Math': {
           const dot = this.cur();
           if (dot.type === 'op' && dot.value === '.') {
             this.i++;
             const name = this.next();
-            if (name.type === 'ident' && MATH_ALIASES.has(name.value)) return { t: 'id', name: name.value, pos: name.pos };
+            if (name.type === 'ident' && MATH_ALIASES.has(name.value))
+              return { t: 'id', name: name.value, pos: name.pos };
             throw parseErr(`Math.${name.value} is not available`, name, 'DC1102-math');
           }
           throw parseErr('"Math" is not available; call functions such as round() directly', t, 'DC1102-math');
@@ -147,7 +181,8 @@ export class ExprParser {
       const items: Expr[] = [];
       while (!this.isOp(']')) {
         items.push(this.expr(0));
-        if (this.isOp(',')) this.i++; else break;
+        if (this.isOp(',')) this.i++;
+        else break;
       }
       this.expect(']');
       this.depth--;
@@ -161,7 +196,8 @@ export class ExprParser {
         if (k.type !== 'ident' && k.type !== 'str') throw parseErr('Expected a property name', k);
         this.expect(':');
         entries.push([k.value, this.expr(0)]);
-        if (this.isOp(',')) this.i++; else break;
+        if (this.isOp(',')) this.i++;
+        else break;
       }
       this.expect('}');
       this.depth--;
@@ -203,7 +239,8 @@ export class ExprParser {
           } else {
             args.push(this.expr(0));
           }
-          if (this.isOp(',')) this.i++; else break;
+          if (this.isOp(',')) this.i++;
+          else break;
         }
         this.expect(')');
         this.depth--;

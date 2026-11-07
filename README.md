@@ -1,125 +1,264 @@
 # DataCalculator
 
-**Fill in a form, and the answers update themselves.**
+**A workbook of live, named relationships. Forms, tables and results are all views of it.**
 
-DataCalculator is a way to build small, live calculators and models: a mortgage estimator, an invoice, a savings plan, a project budget. You describe how the numbers relate to each other, and the numbers stay correct as people change the inputs.
+> Form + Formula = a small, declarative application.
 
-It is a working idea with a first running version, not a finished product. The last section says plainly what works today and what doesn't.
-
----
-
-## The idea in one minute
-
-Most of us have used a web calculator: you type in a loan amount, slide a slider, and a monthly payment appears. Behind the scenes, someone usually had to build a small software application to make that happen. That is a lot of effort for what is really just a relationship between numbers.
-
-DataCalculator takes a simpler view. Such a calculator is made of three things:
-
-1. **Things people can change.** The loan amount, the interest rate, the number of years.
-2. **Rules that connect the numbers.** "The monthly payment is worked out from the amount, the rate and the term."
-3. **Results that follow automatically.** Whenever an input changes, every result that depends on it updates, and nothing else is recalculated.
-
-You write down the first two, and DataCalculator takes care of the third. Our shorthand for this is:
-
-> **A form plus formulas makes a small, self-running application.**
-
-A tiny example, written the way an author would write it:
-
-    Loan amount:    300,000
-    Interest rate:  6.5%
-    Years:          30
-
-    Monthly rate  = interest rate / 12
-    Payments      = years x 12
-    Monthly cost  = (a standard loan formula using the three lines above)
-
-That is the whole calculator. There are no buttons to wire up and no code to run when something changes. Change the interest rate, and the monthly cost changes.
+DataCalculator is an experiment in a different kind of spreadsheet. It doesn't start from a grid of cells. It starts from a few
+questions: _what are the values, what do they mean, and how does each one follow from the others?_ You write those
+relationships down once, by name. The calculator keeps every result up to date as you change things. It shows them as a
+form, a table, a single figure, or a diagram, whichever suits the reader.
 
 ---
 
-## How it differs from a spreadsheet
+## A first look
 
-A spreadsheet is the most successful "do-it-yourself software" tool ever made, and DataCalculator borrows its best idea: values that update when the values they depend on change.
+Here is a complete mortgage calculator:
 
-But spreadsheets also have well-known problems:
+    input principal: money(USD) = 300000   { min: 0 }
+    input annualRate: percent   = 6.5%     { min: 0, max: 30 }
+    input years: integer        = 30       { min: 1, max: 50 }
 
-- **Meaning hides in coordinates.** A formula says "multiply F36 by G36". Nothing says what those cells are, or why they sit side by side.
-- **Formulas get overwritten.** You fill a formula down a column, someone types a number over row 214, and nobody notices.
-- **Mistakes look confident.** A total can be wrong and still be nicely formatted. Text sneaks into a number column. A lookup returns the wrong row after a sort.
+    monthlyRate = annualRate / 12
+    n           = years * 12
+    payment     = principal * monthlyRate / (1 - (1 + monthlyRate) ** -n)
 
-DataCalculator keeps the live recalculation and changes how things are described:
+The first three lines are the things a person can adjust: the loan amount, the interest rate and the term. Each has a type
+and sensible limits. The last three lines say how the answer follows from them.
 
-- **Names instead of cell addresses.** You write "quantity x unit price", not "B2 x C2".
-- **Tables with a defined shape.** A table of products has columns that are declared to be money, dates, percentages or choices from a list. A formula column is written once and applies to every row.
-- **Links between tables are real links.** An order line points at a product. It does not hunt for it by position, so sorting a table can never scramble the connection.
-- **Problems are visible.** If something can't be calculated, the result says so, says where the problem started, and says why. The rest of the model keeps working.
-
-A fair summary is: *what if spreadsheets had been invented after web forms, rather than before the web?*
-
----
-
-## What using it looks like
-
-There are three ways a person meets a DataCalculator model. All three are views of the same underlying model, so they always agree.
-
-**1. A form.** Labelled boxes, sliders, date pickers and drop-downs for the things you can change, with the results shown beside them. This is what most readers of a page will see. It uses ordinary web form controls, so it feels familiar and works with keyboards and screen readers.
-
-**2. A table.** For models with lists of things (products, invoice lines, monthly ledger entries), a table shows the rows. The columns you can type into are editable. The columns that are worked out for you are read-only. If someone does need to make a one-off exception, such as a negotiated discount on a single order, they can, and that cell is clearly marked. The normal calculated value stays visible next to it, and the exception can be undone.
-
-**3. A single value.** Just one result, for example "Your payment is $1,896", that can sit inside a sentence or a headline.
-
-If an author doesn't say how to display things, DataCalculator makes a sensible form on its own from the inputs and results.
-
-These three display styles are deliberately all there is. DataCalculator is not trying to be a page-design tool or a charting package. Anything fancier is left to ordinary web page design and existing charting tools.
-
-### The test bench
-
-The project includes a browser-based workbench for trying things out. It is aimed at authors and curious people:
-
-- **Left side:** write or edit a model, enter table data, and add "checks", plain statements that should always be true.
-- **Right side:** a live preview of the form and table as a reader would see them. Other tabs show every calculated value, whether each check passes, which numbers depend on which (as a diagram), and a running log of what changed after each edit.
-- **Helpful errors.** Mistakes are explained in plain terms, point to the exact spot, and suggest a fix when a name looks like a typo. Clicking a message jumps to the place in the text.
-- **Also included:** built-in examples to start from, a "copy link" button that shares a whole model through the web address, automatic saving, and light and dark themes.
+The page builds the rest from this. It makes a slider or number box for each input and shows the payment. When you drag the
+rate, the payment changes immediately. Nobody had to write "when this changes, update that." The relationships are the
+whole program.
 
 ---
 
-## Why this is interesting
+## Background
 
-**It makes the common case simple.** Most calculators on the web are small relationships between numbers. Describing the relationship directly is shorter, clearer, and easier to check than building an application around it.
+### Web forms already solved half the problem
 
-**It catches the quiet mistakes.** The kind of spreadsheet error that goes unnoticed for years is what this design targets. The design calls for:
-- amounts of money to be handled exactly, so that 0.1 + 0.2 really is 0.3
-- units to be understood, so that adding kilometres to hours is refused instead of producing a number
-- messy data, such as "TBD" typed into a number column, to be kept and flagged, not silently dropped or allowed to wreck a total
+Many of the calculators you meet online are built as full software applications. That is often a large amount of
+engineering just to multiply three numbers. Yet the web page already provides the controls: number boxes, sliders, date
+pickers, checkboxes, drop-down lists and output fields, with built-in rules like "at least 0" or "required."
 
-**It is safe to place in a page.** Formulas can only do arithmetic and look up data. They cannot reach the rest of the web page, the network, or your files, and they cannot run forever. This means a calculator from an outside source, including one an AI assistant has just written, can be shown directly in a document without special containment.
+What a web page cannot do on its own is say _how one value is derived from others_. DataCalculator supplies only that
+missing piece. The page provides the controls and the formulas provide the logic. DataCalculator connects the two.
 
-**It suits AI assistants as much as people.** Models are good at describing things by name and poor at reasoning about grid coordinates. A named, declarative model is short enough to read at a glance, and the checker gives instant feedback on mistakes. A request like "make the assumptions adjustable" becomes a few small edits instead of a software project.
+### Spreadsheets got the calculation right and the addressing wrong
 
-**Everything is the same model underneath.** The form, the table, the diagram of dependencies and, eventually, typeset equations and generated documentation are all views of one source. Because they come from the same place, they can't drift out of date with each other.
+Spreadsheets are the most successful tool ever made for people who aren't programmers. Their central idea is excellent: some
+cells hold values, some hold formulas, and everything recalculates when something changes.
 
-**It leaves room to grow.** Today, answers flow in one direction: inputs in, results out. The design deliberately stores the relationships in a way that could one day answer the reverse question, such as "what loan amount gives me a payment of $2,000?", without changing the file format.
+But a spreadsheet makes one surface do six jobs at once. The grid is the data, the layout, the addressing system, the
+formula language, the calculation order and the saved file. A cell address like `F37` ends up carrying most of the meaning,
+and an address tells you nothing. It doesn't say what the value is, what kind of thing it should be, or why it sits next to
+`F36`. Insert a row and meanings shift. Sort a range carelessly and a lookup quietly points at the wrong customer. Type
+"N/A" into a column of prices and nothing complains until a total three sheets away comes out wrong.
+
+DataCalculator keeps what spreadsheets do well: live formulas, totals, cross-references and instant recalculation. It
+replaces coordinates with **names**, **types** and **relationships**.
+
+> What if spreadsheets had been invented after web forms, instead of before the web?
+
+---
+
+## The theory
+
+### Names, not coordinates
+
+Every value has a name that says what it is: `payment`, `taxRate`, `Orders.total`. A formula reads like a sentence about the
+problem, such as `total = quantity * unitPrice`. It does not read like a map reference, such as `=B2*C2`.
+
+### Sheets are typed collections, not grids
+
+A sheet is a list of records that share a shape, much like a small database table:
+
+    sheet Products {
+      key id: string
+      name: string           { required }
+      price: money(USD)      { min: 0 }
+      cost: money(USD)       { min: 0 }
+
+      margin    = price - cost
+      marginPct = margin / price
+    }
+
+`price` and `cost` are columns of data that each row stores. `margin` and `marginPct` are computed columns, defined
+**once** for every row. There is no "fill the formula down and hope nobody overwrites row 214." When a single row
+genuinely needs to differ, such as a negotiated discount, the column can allow an explicit override. The override is marked
+visibly, and the formula's value stays visible next to it.
+
+### Relationships instead of lookup tricks
+
+Sheets can point at each other:
+
+    sheet OrderLines {
+      order: ref Orders
+      product: ref Products
+      quantity: integer      { min: 1 }
+
+      unitPrice = product.price
+      total     = quantity * unitPrice
+    }
+
+    sheet Orders {
+      key id: string
+      customer: ref Customers
+      lines    = OrderLines[order == this]
+      subtotal = SUM(lines.total)
+    }
+
+An order line refers to its product _by identity_. It does not depend on the product's position in a list, so sorting or
+filtering can never make it point at the wrong product. The order collects "all the lines that belong to me" and adds them
+up. This covers most of what people do in spreadsheets with `VLOOKUP` and `SUMIF`, and it states plainly what is meant.
+
+### Formulas are pure
+
+A formula can only compute. It can't change other values, contact a website, read files or run forever. Because of this:
+
+- The same inputs always give the same answers.
+- A workbook received from a stranger, or written by an AI assistant, is safe to open. Its formulas cannot do anything harmful.
+- The calculator always knows exactly which values depend on which. When you change one input, only the affected results
+  are recalculated. If a recalculated value comes out the same as before, the work stops there.
+
+### Mistakes are visible, never silent
+
+Missing values, errors and bad data each have a defined behavior:
+
+- **Blank means blank.** It is not zero and it is not an empty string. Totals skip blanks, and arithmetic on a blank stays blank.
+- **Errors are values.** Dividing by zero, following a link to a deleted row, or pasting "TBD" into a number column each
+  produces a labelled error. The error appears exactly where the problem is and passes down to anything that depends on it.
+  The rest of the workbook keeps working, and the original "TBD" text is kept rather than thrown away.
+- **Circular logic is caught.** If a total depends on a discount that depends on the total, you are told the full loop
+  (`tax → total → discount → tax`) before anything is calculated. Running balances and org charts, where a row depends on
+  _another_ row of the same kind, are allowed. Real loops in the data, such as "A manages B and B manages A", are flagged
+  on just the affected rows.
+
+### Familiar habits are welcome
+
+Spreadsheet users will type `^` and `<>`. People with a programming background will type `Math.round` or a lowercase `sum`.
+DataCalculator accepts a small, closed set of these habits and quietly rewrites them to one standard spelling, so saved
+workbooks stay tidy.
+
+### The model is the truth, and everything else is a view
+
+The same workbook can appear as:
+
+- a **form** of inputs with live results
+- a **table** of a sheet's rows
+- a single highlighted **value**
+- a **diagram** of what depends on what
+- plain **text** that people can read and compare, or structured **JSON** for other tools
+
+None of these views is the "real" one. They all show the same underlying model, and they all update together.
+
+---
+
+## The workbench (UI)
+
+The project includes a browser-based workbench for trying ideas, testing behavior and showing the concept to others. It is a
+two-pane page.
+
+**Top bar**
+
+- **Example**: pick one of the built-in workbooks, such as the mortgage calculator, to load it instantly.
+- **Reset**: return the current example to its original state.
+- **Copy link**: put the entire workbook into a link you can send to someone. Opening the link restores exactly what you
+  were looking at.
+- **Theme**: switch between light and dark.
+
+Your work is also saved automatically in the browser, so a refresh doesn't lose it.
+
+**Left pane: the workbook**
+
+- **Source**: the formulas and declarations, as in the examples above.
+- **Rows**: the data in each sheet.
+- **Checks**: one yes/no statement per line that should always hold, such as `payment > 0`. These are handy for checking a
+  model as you change it.
+- Under the editor is a list of **problems**, each in plain language, with suggestions like "did you mean `principal`?"
+  Clicking a problem jumps to where it occurs.
+
+**Right pane: what the workbook produces**
+
+- **Preview**: the live interactive form, built automatically from the inputs and results. Change an input here and watch
+  everything respond.
+- **Values**: every named value and its current result, errors included.
+- **Checks**: which of your checks and constraints currently pass, with a count on the tab.
+- **Console**: watch individual formulas while you experiment.
+- **Graph**: the web of dependencies, showing what feeds into what. It can be exported as a diagram.
+- **Changes**: a log of exactly which values changed after each edit. It shows that only the affected parts were
+  recalculated.
+- **Canonical**: the workbook rewritten in its standard text and data forms. It includes a round-trip check confirming that
+  nothing is lost when converting between them.
+- **HTML demos**: ordinary web pages with plain form controls, brought to life by a block of formulas. This is the
+  "form + formula" idea in its simplest form.
+
+---
+
+## Why it is interesting
+
+- **It separates what a spreadsheet tangles together.** Data, meaning, layout and calculation become distinct, so each can
+  be done well. A tidy table, a friendly form and a dependency diagram can all come from one description.
+- **It makes the most expensive spreadsheet mistakes impossible or visible.** These are the mistakes that produce a
+  confident, nicely formatted, wrong answer: misaligned lookups, text in number columns, formulas overwritten in one row.
+  Here they either can't happen or they show up where they occur.
+- **It is small enough to live inside documents.** A calculator can sit in an article, a report, a help page or a
+  note-taking system, much as a chart or diagram can, with no separate application behind it.
+- **It is safe by construction.** Formulas cannot reach outside the workbook, so an interactive document from an unknown
+  source can be opened with confidence.
+- **It suits AI assistants unusually well.** Language models struggle with grid coordinates. They are good at named,
+  meaningful relationships. An assistant can describe a calculator in ten readable lines instead of a large application.
+  It can then check its own work against DataCalculator's precise feedback before showing anything to a person.
+- **It leaves room to grow.** Today, calculation runs one way, from inputs to results. The model already records goals and
+  constraints, such as "revenue must be at least 1,000,000" or "find the price that maximizes profit." A future version can
+  answer "what would it take?" questions without changing the format.
 
 ---
 
 ## Who might find it useful
 
-- **Writers and educators** who want an explainer, a lesson or an article to include a live "try it with your own numbers" calculator, without hiring a developer.
-- **Finance, planning and operations people** who build budgets, quotes, pricing models and schedules, and are tired of fragile spreadsheets that only their author understands.
-- **Small businesses and consultants** who want a branded quote or estimate calculator on their own site.
-- **Analysts and reviewers** who need to check someone else's model. A named, typed model is far easier to audit than a sheet of cell references.
-- **Anyone using an AI assistant** to produce interactive tools, who wants the result to be small, readable and safe to display.
-- **Documentation and note-taking tools.** DataCalculator is designed to sit inside Markdown2, a sister project for rich documents, the same way diagrams and maths can, so that a document can contain live calculations.
+- **People who build calculators for the web**, such as loan, pricing, savings or dosage calculators, and who would rather
+  write a page and a few formulas than commission an app.
+- **Spreadsheet power users** who have been burned by broken lookups, drifting formulas or mystery cell references, and
+  want their models to say what they mean.
+- **Analysts, teachers and writers** who want live numbers inside an explanation, so readers can change the assumptions
+  and see the consequences.
+- **Small teams with structured data**, such as products, orders, inventories, ledgers or rosters. Their data needs
+  relationships and totals but doesn't justify a database.
+- **Publishers and platform builders** who want readers or contributors to share interactive content safely.
+- **Anyone working with AI assistants** who wants "make these assumptions adjustable" to produce something small,
+  readable and checkable.
 
-It is **not** meant to replace a full spreadsheet for open-ended exploration, heavy data analysis, or building complete web applications. It is for models whose rules you can write down.
+DataCalculator is meant to sit alongside other "describe it, don't program it" formats used in rich documents. Math
+notation describes equations and diagram languages describe structure. **DataCalculator describes live functional
+relationships.** It is designed to work on its own, and also to be embedded in the Markdown2 document format.
 
 ---
 
-## Where things stand
+## Where it stands today
 
-The project has a clear written design and a first working version, which covers the core of the idea:
+This is an early working version. The core ideas already work in the workbench:
 
-- **Working now:** the formula language and its error messages; named inputs, tables, links between tables and running balances; automatic recalculation that updates only what changed; detection of circular logic, reported with the path that forms the loop; checks that report problems; saving and loading models as readable text or as a structured file; forms and tables that display on a web page; and the test bench described above.
-- **Not yet:** exact decimal arithmetic for money (numbers are currently ordinary computer numbers, so tiny rounding differences are still possible), unit checking, a faster formula engine, a command-line tool, the shared test suite for other implementations, a ready-made connection to Markdown2, and the answering of reverse questions.
-- **Still a working name.** "DataCalculator" describes the purpose but sounds more like office software than the idea deserves, and a better name is still being sought.
+- named inputs and formulas
+- typed sheets with stored and computed columns
+- links between sheets and "all rows that point at me" collections
+- running balances and hierarchies
+- overrides and preserved bad input
+- clear errors and loop detection
+- live forms and tables
+- saving to text and JSON and loading back without loss
 
-If you want the full story, the design document describes the thinking behind each choice, and the project plan lays out the road to a first public release.
+Some parts of the design are still to come:
+
+- exact money arithmetic (amounts currently use ordinary computer numbers)
+- units such as km and hours, with checks against mixing them
+- richer editable grids and templates
+- a spreadsheet migration assistant
+- the goal-seeking and "what would it take?" features
+
+---
+
+## Learn more
+
+- [`idea.md`](idea.md): the full design, explaining the reasoning behind every choice.
+- [`plan.md`](plan.md): how the design is being turned into a working, embeddable tool.
+- [`IMPLEMENTATION.md`](IMPLEMENTATION.md): what is built so far, for those who want the technical detail.

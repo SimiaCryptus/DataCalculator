@@ -289,8 +289,8 @@ const isPanel = (id: string): id is PanelId => (PANELS as readonly string[]).inc
 const SAVE_KEY = 'datacalc-harness:v1';
 const THEME_KEY = 'datacalc-harness:theme';
 const DEMOS = [
-  { href: '../examples/mortgage.html', title: 'Mortgage form (data-calc)' },
-  { href: '../examples/views.html', title: 'Fixed views, grid & cards' },
+   { href: './examples/mortgage.html', title: 'Mortgage form (data-calc)' },
+   { href: './examples/views.html', title: 'Fixed views, grid & cards' },
 ];
 
 interface CheckResult {

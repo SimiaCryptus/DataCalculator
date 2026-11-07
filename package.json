@@ -10,6 +10,8 @@
   "scripts": {
     "clean": "node -e \"fs.rmSync('dist',{recursive:true,force:true});fs.rmSync('coverage',{recursive:true,force:true});fs.rmSync('reports',{recursive:true,force:true})\"",
     "build": "npm run clean && tsc -p tsconfig.build.json && tsc -p tsconfig.build.node.json",
+     "build:site": "vite build",
+     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint . --max-warnings=0",
     "lint:fix": "eslint . --fix",

@@ -58,3 +58,7 @@ message if a dependency is not installed or missing from `package-lock.json`. Fi
 - **§8.3 self-references:** a column may read itself through another row (`prev`, `next`, a self-`ref`, or a reverse relation on its own sheet). Such columns are evaluated per cell with memoisation. Reading itself through `this`, `it` or a bare name is still a static cycle.
 - **§8.5 indexes:** `Sheet[refCol == this]` uses a lazily built index. If any referring row holds a dangling or invalid ref, it falls back to a scan so the result (including `NotFound`) is identical.
 - Performance diagnostics for non-indexable predicates on large sheets. `LOOKUP` still scans.
+
+`npm run build:site` compiles the harness and the `examples/` pages into `site-dist/`. `npm run preview` serves that
+build locally. `deploy.sh` builds and syncs only `site-dist/` to S3. Never upload the source tree: browsers cannot run
+`.ts` files, and S3 serves them with a non-JavaScript MIME type.

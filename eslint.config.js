@@ -5,7 +5,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-   { ignores: ['dist/', 'site-dist/', 'coverage/', 'reports/'] },
+  { ignores: ['dist/', 'site-dist/', 'coverage/', 'reports/', '.themecad/', 'harness/themes.js'] },
 
   eslint.configs.recommended,
   ...tseslint.configs.strictTypeChecked,

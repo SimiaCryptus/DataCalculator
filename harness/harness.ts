@@ -14,6 +14,7 @@ import {
   type Workbook,
 } from '../src';
 import { EXAMPLES, type Doc, type Example } from './examples';
+import { applyTheme, getTheme, themes } from './themes.js';
 
 /* ------------------------------------------------------------------ DOM helpers */
 
@@ -289,8 +290,8 @@ const isPanel = (id: string): id is PanelId => (PANELS as readonly string[]).inc
 const SAVE_KEY = 'datacalc-harness:v1';
 const THEME_KEY = 'datacalc-harness:theme';
 const DEMOS = [
-   { href: './examples/mortgage.html', title: 'Mortgage form (data-calc)' },
-   { href: './examples/views.html', title: 'Fixed views, grid & cards' },
+  { href: './examples/mortgage.html', title: 'Mortgage form (data-calc)' },
+  { href: './examples/views.html', title: 'Fixed views, grid & cards' },
 ];
 
 interface CheckResult {
@@ -1026,10 +1027,19 @@ byId('share').addEventListener('click', () => {
   copy(url, 'Share link');
 });
 
-byId('theme').addEventListener('click', () => {
-  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-  document.documentElement.dataset.theme = next;
+const themeSelect = byId('theme', HTMLSelectElement);
+themeSelect.append(h('option', { value: 'system' }, 'System'));
+for (const t of themes) themeSelect.append(h('option', { value: t.id }, t.label));
+
+const savedTheme = recall(THEME_KEY);
+const initialTheme = savedTheme && getTheme(savedTheme) ? savedTheme : 'system';
+themeSelect.value = initialTheme;
+applyTheme(initialTheme);
+
+themeSelect.addEventListener('change', () => {
+  const next = themeSelect.value;
   store(THEME_KEY, next);
+  applyTheme(next);
 });
 
 document.addEventListener('keydown', (e) => {

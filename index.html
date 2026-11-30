@@ -12,10 +12,12 @@
         } catch {
           /* storage unavailable */
         }
-        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        document.documentElement.dataset.theme = t;
+        if (t && t !== 'system' && t !== 'auto') {
+          document.documentElement.dataset.theme = t;
+        }
       })();
     </script>
+    <link rel="stylesheet" href="./harness/tokens.css" />
     <link rel="stylesheet" href="./harness/harness.css" />
   </head>
   <body>
@@ -34,7 +36,10 @@
         </label>
         <button id="reset" type="button" class="btn">Reset</button>
         <button id="share" type="button" class="btn">Copy link</button>
-        <button id="theme" type="button" class="btn icon" aria-label="Toggle dark mode" title="Toggle theme">◐</button>
+        <label class="field-inline">
+          <span>Theme</span>
+          <select id="theme" aria-label="Color theme"></select>
+        </label>
       </div>
     </header>
 

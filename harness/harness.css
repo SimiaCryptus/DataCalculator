@@ -1,53 +1,46 @@
 :root {
-  color-scheme: light;
-  --bg: #f3f4f9;
-  --surface: #ffffff;
-  --surface-2: #f7f8fc;
-  --editor-bg: #fcfcff;
-  --editor-gutter: #f2f3f9;
-  --border: #e3e6f0;
-  --border-strong: #cfd4e4;
-  --text: #1a1e33;
-  --muted: #687090;
-  --accent: #5a4ff3;
-  --accent-2: #a855f7;
-  --accent-soft: rgb(90 79 243 / 10%);
-  --good: #0f9d58;
-  --good-soft: rgb(15 157 88 / 12%);
-  --bad: #e5484d;
-  --bad-soft: rgb(229 72 77 / 11%);
-  --warn: #b86e00;
-  --warn-soft: rgb(217 119 6 / 14%);
-  --info: #0277bd;
-  --info-soft: rgb(2 132 199 / 12%);
+  color-scheme: light dark;
+  --bg: var(--color-canvas);
+  --surface: var(--color-surface);
+  --surface-2: var(--color-surface-2);
+  --editor-bg: var(--color-editor-bg);
+  --editor-gutter: var(--color-editor-gutter);
+  --border: var(--color-border);
+  --border-strong: var(--color-border-strong);
+  --text: var(--color-text);
+  --muted: var(--color-text-muted);
+  --accent: var(--color-brand);
+  --accent-2: var(--color-accent);
+  --on-accent: var(--color-on-brand);
+  --on-status: var(--color-on-status);
+  --accent-soft: color-mix(in oklab, var(--color-brand) 12%, transparent);
+  --good: var(--color-good);
+  --good-soft: color-mix(in oklab, var(--color-good) 13%, transparent);
+  --bad: var(--color-bad);
+  --bad-soft: color-mix(in oklab, var(--color-bad) 13%, transparent);
+  --warn: var(--color-warn);
+  --warn-soft: color-mix(in oklab, var(--color-warn) 14%, transparent);
+  --info: var(--color-info);
+  --info-soft: color-mix(in oklab, var(--color-info) 13%, transparent);
   --radius: 14px;
   --shadow: 0 1px 2px rgb(20 24 50 / 6%), 0 12px 32px -14px rgb(20 24 50 / 20%);
   --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
   --mono: ui-monospace, 'SF Mono', 'JetBrains Mono', 'Cascadia Code', Menlo, Consolas, monospace;
 }
 
-[data-theme='dark'] {
-  color-scheme: dark;
-  --bg: #0c0e19;
-  --surface: #141728;
-  --surface-2: #1a1e33;
-  --editor-bg: #10132200;
-  --editor-gutter: #11142380;
-  --border: #262b45;
-  --border-strong: #353b5c;
-  --text: #e6e8f5;
-  --muted: #8d94b8;
-  --accent: #8b83ff;
-  --accent-2: #c084fc;
-  --accent-soft: rgb(139 131 255 / 14%);
-  --good: #3ddc84;
-  --good-soft: rgb(61 220 132 / 13%);
-  --bad: #ff6b6f;
-  --bad-soft: rgb(255 107 111 / 14%);
-  --warn: #f5b04c;
-  --warn-soft: rgb(245 176 76 / 14%);
-  --info: #4fc3f7;
-  --info-soft: rgb(79 195 247 / 14%);
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 16px 40px -16px rgb(0 0 0 / 60%);
+  }
+}
+
+[data-theme='dark'],
+[data-theme='synthwave'],
+[data-theme='cyberAmber'],
+[data-theme='nordic'],
+[data-theme='emerald'],
+[data-theme='crimson'],
+[data-theme='highContrast'] {
   --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 16px 40px -16px rgb(0 0 0 / 60%);
 }
 
@@ -68,7 +61,8 @@ body {
   min-height: 100vh;
   background:
     radial-gradient(1200px 500px at 10% -10%, var(--accent-soft), transparent 60%),
-    radial-gradient(900px 400px at 100% 0%, rgb(168 85 247 / 7%), transparent 60%), var(--bg);
+    radial-gradient(900px 400px at 100% 0%, color-mix(in oklab, var(--accent-2) 7%, transparent), transparent 60%),
+    var(--bg);
   color: var(--text);
   font: 14px/1.5 var(--sans);
   -webkit-font-smoothing: antialiased;
@@ -134,7 +128,7 @@ h3:first-child {
   height: 36px;
   border-radius: 10px;
   background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  color: #fff;
+  color: var(--on-accent);
   font:
     italic 700 20px/1 Georgia,
     serif;
@@ -199,7 +193,7 @@ input:not([type='checkbox']):not([type='radio']) {
 .btn.primary {
   background: linear-gradient(135deg, var(--accent), var(--accent-2));
   border-color: transparent;
-  color: #fff;
+  color: var(--on-accent);
 }
 .btn.primary:hover {
   filter: brightness(1.08);
@@ -522,7 +516,7 @@ button.diag:hover {
   margin-top: 1px;
   border-radius: 50%;
   font: 700 10px/1 var(--sans);
-  color: #fff;
+  color: var(--on-status);
 }
 .diag-error .diag-icon {
   background: var(--bad);
@@ -739,7 +733,7 @@ td.is-override {
   height: 20px;
   border-radius: 50%;
   font: 700 11px/1 var(--sans);
-  color: #fff;
+  color: var(--on-status);
   flex-shrink: 0;
 }
 .checks .ok .mark {
@@ -849,7 +843,7 @@ td.is-override {
   height: 20px;
   border-radius: 999px;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font: 700 10px/1 var(--sans);
 }
 .chips {
@@ -949,6 +943,7 @@ td.is-override {
   border: 1px solid var(--border);
   border-radius: 12px;
   background: #fff;
+  color-scheme: light;
 }
 
 /* ---------- mounted DataCalculator views ---------- */
@@ -1094,7 +1089,7 @@ output[aria-invalid='true'] {
 .dc-table tfoot button:last-child {
   border-color: transparent;
   background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  color: #fff;
+  color: var(--on-accent);
 }
 .dc-table caption {
   caption-side: bottom;

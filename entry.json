@@ -1,20 +1,13 @@
 {
-    "id": "DataCalculator",
-    "title": "Data Calculator",
-    "pitch": "A typed, relational, reactive workbook. Named inputs, typed sheets and pure formulas recalculate live, and forms, tables, values and dependency graphs are all views of one model. Form + Formula = a small, declarative application.",
-    "tags": [
-        "spreadsheet",
-        "calculator",
-        "reactive",
-        "formulas",
-        "forms",
-        "typescript"
-    ],
-    "category": "tool",
-    "href": "https://calc.cognotik.com/",
-    "readme": "README.md",
-    "demo": "demo/series/index.html",
-    "section": "tools",
-    "icon": "DC",
-    "launchLabel": "Open Data Calculator"
+  "id": "DataCalculator",
+  "title": "Data Calculator",
+  "pitch": "A typed, relational, reactive workbook. Named inputs, typed sheets and pure formulas recalculate live, and forms, tables, values and dependency graphs are all views of one model. Form + Formula = a small, declarative application.",
+  "tags": ["spreadsheet", "calculator", "reactive", "formulas", "forms", "typescript"],
+  "category": "tool",
+  "href": "https://calc.cognotik.com/",
+  "readme": "README.md",
+  "demo": "demo/series/index.html",
+  "section": "tools",
+  "icon": "DC",
+  "launchLabel": "Open Data Calculator"
 }

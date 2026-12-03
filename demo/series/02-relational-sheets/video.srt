@@ -1,0 +1,20 @@
+1
+00:00:02,606 --> 00:00:09,886
+DataCalculator replaces fragile lookups with typed sheets and explicit references. Let's load the Invoice example.
+
+2
+00:00:10,348 --> 00:00:18,188
+Here, OrderLines reference both Orders and Products by identity, and each order aggregates its matching lines automatically.
+
+3
+00:00:18,798 --> 00:00:28,398
+Watch what happens when we raise the quantity on the first order line from three to five. Subtotal, discount, tax, and the grand total update together.
+
+4
+00:00:29,016 --> 00:00:39,256
+Discount is marked overridable. We can type a negotiated discount right into the cell, and DataCalculator visibly flags the override while keeping the original formula.
+
+5
+00:00:39,862 --> 00:00:47,702
+In the Console tab, we can add live watch expressions like the sum of all line quantities, which stay up to date as the workbook changes.
+

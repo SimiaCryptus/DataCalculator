@@ -1,0 +1,26 @@
+WEBVTT
+
+1
+00:00:02.589 --> 00:00:11.309
+Sheets can be ordered by a column so each row can reference the previous row. In this Ledger, rows sort by date and compute a running balance.
+
+2
+00:00:11.768 --> 00:00:19.048
+When we raise the opening balance to two hundred fifty dollars, every running balance and the closing total recalculate in order.
+
+3
+00:00:19.649 --> 00:00:26.769
+Self-referencing sheets model hierarchies like an org chart, computing each person's depth and direct report count cleanly.
+
+4
+00:00:27.352 --> 00:00:33.912
+Now let's open the Error tour. In DataCalculator, mistakes are always visible and never silent.
+
+5
+00:00:34.507 --> 00:00:43.547
+Static cycles, typos with suggestions, and ambiguous names appear in the diagnostics list, and clicking any item jumps straight to the source line.
+
+6
+00:00:44.008 --> 00:00:52.808
+Runtime errors like DivideByZero become first-class values recoverable with try, while the Checks tab tracks every assertion and constraint.
+

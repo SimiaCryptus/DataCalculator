@@ -1,0 +1,20 @@
+1
+00:00:02,728 --> 00:00:12,648
+Welcome to DataCalculator. Instead of grid coordinates like B2 or F37, every value has a name, a type, and a clear formula.
+
+2
+00:00:13,226 --> 00:00:22,346
+The preview panel mounts a live form directly from the workbook. Let's change the principal to four hundred fifty thousand and the term to fifteen years.
+
+3
+00:00:22,934 --> 00:00:28,854
+Switching to the Values tab shows every parameter, its type, and its current formatted result.
+
+4
+00:00:29,442 --> 00:00:38,402
+Because formulas are pure, DataCalculator automatically computes the exact evaluation order and dependency graph, complete with a Mermaid diagram.
+
+5
+00:00:38,995 --> 00:00:46,595
+Finally, the Changes tab logs each batched recalculation so you can see exactly which nodes updated after every edit.
+

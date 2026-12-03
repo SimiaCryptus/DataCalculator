@@ -1,0 +1,20 @@
+1
+00:00:02,588 --> 00:00:08,508
+DataCalculator workbooks are portable data. Let's inspect the Canonical tab on the Shop example.
+
+2
+00:00:08,965 --> 00:00:17,445
+Every workbook round-trips losslessly between clean canonical source text and structured JSON, ready for version control or external tools.
+
+3
+00:00:18,026 --> 00:00:28,426
+The harness also ships with ThemeCAD OKLCH palettes. Switching from the default theme to Oceanic and Synthwave updates every surface instantaneously.
+
+4
+00:00:29,009 --> 00:00:39,969
+Finally, the HTML demos tab shows DataCalculator mounted directly onto plain HTML forms using standard inputs and a text slash x-datacalc script block.
+
+5
+00:00:40,545 --> 00:00:51,665
+And with data-calc-mount and data-calc-sheet attributes, you can render fixed views, editable grids, and live cards without any frontend framework.
+

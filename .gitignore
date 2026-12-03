@@ -7,3 +7,7 @@ reports/
 *.tsbuildinfo
 public/vendor/
 package-lock.json
+e2e/.tts-cache/
+e2e/test-results/
+e2e/node_modules/
+*.mp*

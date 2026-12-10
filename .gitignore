@@ -7,3 +7,5 @@ reports/
 *.tsbuildinfo
 public/vendor/
 package-lock.json
+*.mp4
+*.webm

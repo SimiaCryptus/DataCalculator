@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Data Calculator">
+  <defs>
+    <linearGradient id="bg-grad" x1="24" y1="24" x2="488" y2="488" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#161b30" />
+      <stop offset="55%" stop-color="#0f1222" />
+      <stop offset="100%" stop-color="#0a0c17" />
+    </linearGradient>
+    <linearGradient id="rim-grad" x1="24" y1="24" x2="488" y2="488" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8b83ff" stop-opacity="0.72" />
+      <stop offset="50%" stop-color="#5d699e" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#3ddc84" stop-opacity="0.62" />
+    </linearGradient>
+    <radialGradient id="hub-glow" cx="256" cy="256" r="165" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7c6cff" stop-opacity="0.36" />
+      <stop offset="55%" stop-color="#5a4ff3" stop-opacity="0.09" />
+      <stop offset="100%" stop-color="#5a4ff3" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="hub-grad" x1="192" y1="192" x2="320" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6b63ff" />
+      <stop offset="55%" stop-color="#7d5cf6" />
+      <stop offset="100%" stop-color="#b459f7" />
+    </linearGradient>
+    <linearGradient id="edge-top" x1="152" y1="164" x2="196" y2="232" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4fc3f7" />
+      <stop offset="100%" stop-color="#7c6cff" />
+    </linearGradient>
+    <linearGradient id="edge-bot" x1="152" y1="348" x2="196" y2="280" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#a78bfa" />
+      <stop offset="100%" stop-color="#8b83ff" />
+    </linearGradient>
+    <linearGradient id="edge-out" x1="320" y1="256" x2="360" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#b459f7" />
+      <stop offset="48%" stop-color="#5cc8f2" />
+      <stop offset="100%" stop-color="#3ddc84" />
+    </linearGradient>
+    <linearGradient id="card-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#202746" />
+      <stop offset="100%" stop-color="#151a30" />
+    </linearGradient>
+    <linearGradient id="out-card-grad" x1="360" y1="154" x2="450" y2="358" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1c2d3c" />
+      <stop offset="100%" stop-color="#13202e" />
+    </linearGradient>
+  </defs>
+
+  <!-- Outer rounded-square badge -->
+  <rect x="24" y="24" width="464" height="464" rx="108" fill="url(#bg-grad)" stroke="url(#rim-grad)" stroke-width="4.5" />
+
+  <!-- Subtle ambient glow behind formula hub -->
+  <circle cx="256" cy="256" r="165" fill="url(#hub-glow)" />
+
+  <!-- Reactive dependency edges -->
+  <path d="M 152 164 C 176 164, 176 232, 196 232" fill="none" stroke="url(#edge-top)" stroke-width="11" stroke-linecap="round" />
+  <path d="M 152 348 C 176 348, 176 280, 196 280" fill="none" stroke="url(#edge-bot)" stroke-width="11" stroke-linecap="round" />
+  <path d="M 320 256 L 358 256" fill="none" stroke="url(#edge-out)" stroke-width="11" stroke-linecap="round" />
+
+  <!-- Left Top Input Pill (typed numeric field) -->
+  <g>
+    <rect x="62" y="124" width="90" height="80" rx="20" fill="url(#card-grad)" stroke="#4fc3f7" stroke-opacity="0.65" stroke-width="3.5" />
+    <!-- Type indicator bar -->
+    <rect x="77" y="143" width="9" height="42" rx="4.5" fill="#4fc3f7" />
+    <!-- Named field + value bars -->
+    <rect x="97" y="148" width="40" height="11" rx="5.5" fill="#a8e3fc" />
+    <rect x="97" y="169" width="28" height="11" rx="5.5" fill="#6876a3" />
+    <!-- Output port dot -->
+    <circle cx="152" cy="164" r="8" fill="#4fc3f7" stroke="#0f1222" stroke-width="3.5" />
+  </g>
+
+  <!-- Left Bottom Input Pill (interactive slider control) -->
+  <g>
+    <rect x="62" y="308" width="90" height="80" rx="20" fill="url(#card-grad)" stroke="#a78bfa" stroke-opacity="0.65" stroke-width="3.5" />
+    <!-- Label bar -->
+    <rect x="78" y="328" width="38" height="10" rx="5" fill="#c4b5fd" />
+    <!-- Slider track + filled range + thumb -->
+    <rect x="78" y="354" width="58" height="10" rx="5" fill="#2b3354" />
+    <rect x="78" y="354" width="36" height="10" rx="5" fill="#a78bfa" />
+    <circle cx="114" cy="359" r="10.5" fill="#eef0fa" stroke="#8b83ff" stroke-width="3.5" />
+    <!-- Output port dot -->
+    <circle cx="152" cy="348" r="8" fill="#a78bfa" stroke="#0f1222" stroke-width="3.5" />
+  </g>
+
+  <!-- Center Formula Hub -->
+  <g>
+    <rect x="192" y="192" width="128" height="128" rx="34" fill="url(#hub-grad)" stroke="#d2ceff" stroke-opacity="0.55" stroke-width="3.5" />
+    <!-- Geometric italic formula symbol (f) -->
+    <path d="M 226 286 C 232 295, 243 294, 247 282 L 265 230 C 269 218, 280 217, 286 226" fill="none" stroke="#ffffff" stroke-width="13" stroke-linecap="round" />
+    <path d="M 235 256 L 277 256" fill="none" stroke="#ffffff" stroke-width="11.5" stroke-linecap="round" />
+  </g>
+
+  <!-- Right Computed Output / Sheet Card -->
+  <g>
+    <rect x="360" y="156" width="90" height="200" rx="22" fill="url(#out-card-grad)" stroke="#3ddc84" stroke-opacity="0.72" stroke-width="3.5" />
+    <!-- Top emerald live result highlight -->
+    <rect x="374" y="174" width="62" height="34" rx="10" fill="#3ddc84" fill-opacity="0.22" stroke="#3ddc84" stroke-opacity="0.7" stroke-width="2.5" />
+    <rect x="383" y="186" width="44" height="10" rx="5" fill="#3ddc84" />
+    <!-- Typed sheet rows below -->
+    <rect x="374" y="228" width="62" height="12" rx="6" fill="#a5b7d6" />
+    <rect x="374" y="256" width="46" height="12" rx="6" fill="#7183ab" />
+    <rect x="374" y="284" width="54" height="12" rx="6" fill="#7183ab" opacity="0.82" />
+    <!-- Subtotal / live computed footer bar -->
+    <rect x="374" y="322" width="42" height="12" rx="6" fill="#3ddc84" opacity="0.9" />
+    <!-- Input port dot -->
+    <circle cx="360" cy="256" r="8" fill="#3ddc84" stroke="#0f1222" stroke-width="3.5" />
+  </g>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Data Calculator">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5a4ff3" />
+      <stop offset="55%" stop-color="#7656f6" />
+      <stop offset="100%" stop-color="#a855f7" />
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="64" height="64" rx="15" fill="url(#bg)" />
+  <!-- Input & computed output accent nodes -->
+  <circle cx="14" cy="18" r="5.5" fill="#4fc3f7" />
+  <circle cx="50" cy="46" r="5.5" fill="#3ddc84" />
+  <!-- Geometric italic formula symbol (f) -->
+  <path d="M 19 46 C 22 50, 27 49.5, 29 44 L 35 20 C 37 14.5, 42 14, 45 18" fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round" />
+  <path d="M 21 32 L 43 32" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" />
+</svg>

@@ -30,3 +30,23 @@ export * from './view';
 export { mountForm, mountDocument, type Mounted } from './dom/mount';
 export { mount, renderView, renderTable, type MountOptions } from './dom/views';
 export { isSafeAttr, setSafeAttr } from './dom/safe';
+export {
+  buildDiagnosticsReport,
+  clearLogHistory,
+  createLogger,
+  detectInitialLevel,
+  formatError,
+  getLogHistory,
+  getLogLevel,
+  installGlobalErrorHandlers,
+  isLogLevel,
+  LOG_STORAGE_KEY,
+  onLogEntry,
+  redactString,
+  setLogLevel,
+  summarizeValue,
+  type CreateLoggerOptions,
+  type LogEntry,
+  type Logger,
+  type LogLevel,
+} from './logger';

@@ -1,12 +1,19 @@
 import {
+  buildDiagnosticsReport,
   cellPath,
+  createLogger,
   defaultFormat,
   err,
   formatValue,
+  getLogHistory,
+  getLogLevel,
+  installGlobalErrorHandlers,
   isError,
+  isLogLevel,
   isRef,
   load,
   mount,
+  setLogLevel,
   textOf,
   type Diagnostic,
   type Mounted,
@@ -14,6 +21,9 @@ import {
   type Workbook,
 } from '../src';
 import { EXAMPLES, type Doc, type Example } from './examples';
+
+const log = createLogger('harness');
+installGlobalErrorHandlers('harness');
 
 /* ------------------------------------------------------------------ DOM helpers */
 
@@ -289,8 +299,9 @@ const isPanel = (id: string): id is PanelId => (PANELS as readonly string[]).inc
 const SAVE_KEY = 'datacalc-harness:v1';
 const THEME_KEY = 'datacalc-harness:theme';
 const DEMOS = [
-   { href: './examples/mortgage.html', title: 'Mortgage form (data-calc)' },
-   { href: './examples/views.html', title: 'Fixed views, grid & cards' },
+  { href: './examples/mortgage.html', title: 'Mortgage form (data-calc)' },
+  { href: './examples/views.html', title: 'Fixed views, grid & cards' },
+  { href: './examples/embed.html', title: 'Multi-instance embed demo' },
 ];
 
 interface CheckResult {
@@ -416,6 +427,11 @@ function rebuild(): void {
     wb = w;
     loadedAt = performance.now();
     mounted = mount(w, previewHost);
+    log.debug('Workbook loaded', {
+      example: exampleId,
+      loadMs: Number(loadMs.toFixed(1)),
+      diagnostics: w.diagnostics.length,
+    });
     unsubscribe = w.on('change', (c) => {
       changeLog.unshift({ at: performance.now() - loadedAt, nodes: [...c.changed].sort() });
       changeLog.length = Math.min(changeLog.length, 100);
@@ -423,6 +439,7 @@ function rebuild(): void {
     });
   } catch (e) {
     fatal = e instanceof Error ? e.message : textOf(e);
+    log.error('Workbook load failed', { example: exampleId, error: fatal });
     teardown();
   }
   renderDiagnostics();
@@ -1030,7 +1047,107 @@ byId('theme').addEventListener('click', () => {
   const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
   document.documentElement.dataset.theme = next;
   store(THEME_KEY, next);
+  log.debug('Theme changed', { theme: next });
 });
+
+/* ------------------------------------------------------------------ about & diagnostics */
+
+const aboutBtn = byId('about-btn', HTMLButtonElement);
+const aboutDialog = byId('about-dialog', HTMLDialogElement);
+const aboutClose = byId('about-close', HTMLButtonElement);
+const aboutLogLevel = byId('about-log-level', HTMLSelectElement);
+const aboutCopyDiag = byId('about-copy-diag', HTMLButtonElement);
+
+function syncAboutDiagnostics(): void {
+  aboutLogLevel.value = getLogLevel();
+  const count = getLogHistory().length;
+  aboutCopyDiag.textContent = `Copy diagnostics (${count} logs)`;
+}
+
+aboutBtn.addEventListener('click', () => {
+  syncAboutDiagnostics();
+  aboutDialog.showModal();
+});
+
+aboutClose.addEventListener('click', () => {
+  aboutDialog.close();
+});
+
+aboutDialog.addEventListener('click', (e) => {
+  if (e.target === aboutDialog) aboutDialog.close();
+});
+
+aboutDialog.addEventListener('close', () => {
+  aboutBtn.focus();
+});
+
+aboutLogLevel.addEventListener('change', () => {
+  const next = aboutLogLevel.value;
+  if (isLogLevel(next)) {
+    setLogLevel(next);
+    log.info('Log level updated', { level: next });
+    syncAboutDiagnostics();
+  }
+});
+
+aboutCopyDiag.addEventListener('click', () => {
+  const report = buildDiagnosticsReport({
+    example: exampleId,
+    activePanel,
+    loadMs: Number(loadMs.toFixed(1)),
+    diagnosticsCount: wb?.diagnostics.length ?? 0,
+    hasFatalError: fatal !== undefined,
+    hasRowsError: rowsError !== undefined,
+  });
+  copy(report, 'Diagnostics');
+  syncAboutDiagnostics();
+});
+
+/* ------------------------------------------------------------------ PWA install & SW */
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt(): Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
+const installBtn = byId('install-app', HTMLButtonElement);
+let deferredInstall: BeforeInstallPromptEvent | undefined;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstall = e as BeforeInstallPromptEvent;
+  installBtn.hidden = false;
+});
+
+installBtn.addEventListener('click', () => {
+  const promptEvent = deferredInstall;
+  if (!promptEvent) return;
+  deferredInstall = undefined;
+  installBtn.hidden = true;
+  void promptEvent.prompt().then(() => promptEvent.userChoice);
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredInstall = undefined;
+  installBtn.hidden = true;
+  log.info('PWA installed');
+});
+
+function registerServiceWorker(): void {
+  if (!('serviceWorker' in navigator)) return;
+  if (window.self !== window.top) return;
+  const { protocol, hostname } = window.location;
+  const eligible = protocol === 'https:' || hostname === 'localhost' || hostname === '127.0.0.1';
+  if (!eligible) return;
+  navigator.serviceWorker
+    .register('./sw.js')
+    .then((reg) => {
+      log.debug('Service worker registered', { scope: reg.scope });
+    })
+    .catch((err: unknown) => {
+      log.warn('Service worker registration failed', { error: err instanceof Error ? err.message : textOf(err) });
+    });
+}
 
 document.addEventListener('keydown', (e) => {
   if (!(e.ctrlKey || e.metaKey)) return;
@@ -1046,6 +1163,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 function start(): void {
+  registerServiceWorker();
   buildConsole();
   selectEditor('source');
   selectPanel('preview');

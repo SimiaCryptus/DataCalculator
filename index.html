@@ -3,7 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>DataCalculator · harness</title>
+    <meta name="theme-color" content="#0a0d14" />
+    <title>DataCalculator · workbench</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
@@ -26,8 +28,18 @@
       <div class="brand">
         <span class="logo" aria-hidden="true">ƒ</span>
         <div>
-          <h1>DataCalculator</h1>
-          <p>Test &amp; demo harness</p>
+          <div class="brand-row">
+            <h1>DataCalculator</h1>
+            <a
+              class="portal-link"
+              href="https://tools.cognotik.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="All Cognotik Tools"
+              >Cognotik Tools ↗</a
+            >
+          </div>
+          <p>Typed, relational, reactive workbook</p>
         </div>
       </div>
       <div class="toolbar">
@@ -37,7 +49,18 @@
         </label>
         <button id="reset" type="button" class="btn">Reset</button>
         <button id="share" type="button" class="btn">Copy link</button>
+        <button id="install-app" type="button" class="btn" hidden>Install app</button>
         <button id="theme" type="button" class="btn icon" aria-label="Toggle dark mode" title="Toggle theme">◐</button>
+        <button
+          id="about-btn"
+          type="button"
+          class="btn"
+          aria-haspopup="dialog"
+          aria-controls="about-dialog"
+          title="About DataCalculator &amp; diagnostics"
+        >
+          About
+        </button>
       </div>
     </header>
 
@@ -69,6 +92,87 @@
         <div class="panels" id="panels"></div>
       </section>
     </main>
+
+    <dialog id="about-dialog" class="about-dialog" aria-labelledby="about-title">
+      <div class="about-header">
+        <div class="about-identity">
+          <img src="./favicon.svg" alt="" width="32" height="32" class="about-icon" />
+          <div>
+            <span class="about-eyebrow">ABOUT DATACALCULATOR</span>
+            <h2 id="about-title">DataCalculator <small>v0.1.0-alpha.0</small></h2>
+          </div>
+        </div>
+        <button id="about-close" type="button" class="icon-btn" aria-label="Close About dialog" title="Close">×</button>
+      </div>
+
+      <p class="about-summary">
+        A typed, relational, reactive workbook. Named inputs, typed sheets, and pure formulas recalculate live, and
+        forms, tables, values, and dependency graphs are all views of one model.
+      </p>
+
+      <p class="about-privacy">
+        <strong>Privacy &amp; Local-First:</strong> Runs 100% locally in your browser. Workbooks stay on your device
+        (saved in <code>localStorage</code> or encoded in share links) and are never uploaded to a server.
+      </p>
+
+      <section class="about-section">
+        <h3>Links &amp; Documentation</h3>
+        <ul class="about-links">
+          <li>
+            <a href="https://tools.cognotik.com" target="_blank" rel="noopener noreferrer">Cognotik Tools Portal ↗</a>
+          </li>
+          <li>
+            <a href="https://tools.cognotik.com/companion/DataCalculator/" target="_blank" rel="noopener noreferrer"
+              >Portal Companion Page ↗</a
+            >
+          </li>
+          <li>
+            <a href="https://github.com/SimiaCryptus/DataCalculator" target="_blank" rel="noopener noreferrer"
+              >Source Code (GitHub) ↗</a
+            >
+          </li>
+          <li>
+            <a href="https://github.com/SimiaCryptus/DataCalculator/issues" target="_blank" rel="noopener noreferrer"
+              >Report an Issue ↗</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://github.com/SimiaCryptus/DataCalculator/tree/main/docs"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Documentation (Model, Format, Embedding) ↗</a
+            >
+          </li>
+        </ul>
+        <p class="about-meta">
+          Maintained by <strong>SimiaCryptus</strong> · Licensed under <code>Apache-2.0</code> · Zero runtime
+          dependencies.
+        </p>
+      </section>
+
+      <section class="about-section">
+        <h3>Runtime &amp; Diagnostics</h3>
+        <div class="diagnostics-row">
+          <label class="field-inline">
+            <span>Log level</span>
+            <select id="about-log-level" aria-label="Console log level">
+              <option value="debug">debug (verbose)</option>
+              <option value="info">info (default)</option>
+              <option value="warn">warn</option>
+              <option value="error">error</option>
+              <option value="silent">silent</option>
+            </select>
+          </label>
+          <button id="about-copy-diag" type="button" class="btn">Copy diagnostics</button>
+        </div>
+        <p class="about-note">
+          Tip: append <code>?log=debug</code> or <code>?debug=1</code> to the URL to start with verbose logging enabled.
+          Shortcuts: <kbd>Ctrl</kbd>+<kbd>Enter</kbd> recalculate · <kbd>Ctrl</kbd>+<kbd>S</kbd> save · <kbd>Esc</kbd>
+          <kbd>Tab</kbd> leave editor.
+        </p>
+      </section>
+    </dialog>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 

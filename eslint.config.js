@@ -5,7 +5,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-   { ignores: ['dist/', 'site-dist/', 'coverage/', 'reports/'] },
+  { ignores: ['dist/', 'site-dist/', 'coverage/', 'reports/'] },
 
   eslint.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
@@ -39,9 +39,17 @@ export default tseslint.config(
   // that disableTypeChecked sets (projectService: false).
   {
     files: ['**/*.{js,mjs,cjs}'],
+    ignores: ['public/sw.js'],
     extends: [tseslint.configs.disableTypeChecked],
     languageOptions: { globals: globals.node },
     rules: { 'no-console': 'off' },
+  },
+
+  // Service worker uses ServiceWorker globals.
+  {
+    files: ['public/sw.js'],
+    extends: [tseslint.configs.disableTypeChecked],
+    languageOptions: { globals: globals.serviceworker },
   },
 
   // Tests may be a little looser.

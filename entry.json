@@ -1,19 +1,14 @@
 {
     "id": "DataCalculator",
     "title": "Data Calculator",
-    "pitch": "A typed, relational, reactive workbook. Named inputs, typed sheets and pure formulas recalculate live, and forms, tables, values and dependency graphs are all views of one model. Form + Formula = a small, declarative application.",
-    "tags": [
-        "spreadsheet",
-        "calculator",
-        "reactive",
-        "formulas",
-        "forms",
-        "typescript"
-    ],
+    "description": "A typed, relational, reactive workbook. Named inputs, typed sheets and pure formulas recalculate live, and forms, tables, values and dependency graphs are all views of one model.",
+    "tags": ["spreadsheet", "calculator", "reactive", "formulas", "forms", "typescript", "pwa"],
     "category": "tool",
     "href": "https://calc.cognotik.com/",
-    "readme": "README.md",
+    "readme": "COGNOTIK.md",
     "thumbnail": "logo.svg",
+    "author": "SimiaCryptus",
+    "license": "Apache-2.0",
     "section": "tools",
     "icon": "DC",
     "launchLabel": "Open Data Calculator"

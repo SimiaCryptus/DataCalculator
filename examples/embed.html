@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DataCalculator · Multi-Instance Embedding Demo</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png" />
+    <style>
+      :root {
+        --bg: #f6f7fb;
+        --card: #ffffff;
+        --border: #dce0ec;
+        --text: #1b2033;
+        --muted: #616987;
+        --accent: #5a4ff3;
+      }
+      [data-theme='dark'] {
+        --bg: #0c0e19;
+        --card: #15192b;
+        --border: #2a304d;
+        --text: #e6e8f5;
+        --muted: #939bb8;
+        --accent: #8b83ff;
+      }
+      body {
+        margin: 0;
+        padding: 24px;
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+        background: var(--bg);
+        color: var(--text);
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 16px;
+      }
+      section {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px;
+      }
+      h1,
+      h2 {
+        margin: 0 0 10px;
+      }
+      label {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin: 8px 0;
+      }
+      input,
+      button {
+        font: inherit;
+        color: var(--text);
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 4px 8px;
+      }
+      button {
+        cursor: pointer;
+      }
+      output {
+        font-weight: 700;
+        color: var(--accent);
+      }
+      pre {
+        margin: 10px 0 0;
+        padding: 8px;
+        border-radius: 8px;
+        background: var(--bg);
+        color: var(--muted);
+        font-size: 12px;
+        overflow: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>Multi-Instance Host Page</h1>
+        <p>
+          Two independent <code>mountDocument()</code> calculators + one programmatic <code>mount()</code> instance.
+        </p>
+      </div>
+      <button id="toggle-theme" type="button">Toggle light / dark</button>
+    </header>
+
+    <div class="grid">
+      <section>
+        <h2>1. Tip Splitter (HTML form)</h2>
+        <form data-calc="tip">
+          <label
+            >Bill (USD) <input type="number" name="bill" value="84" min="0" step="1" data-type="money(USD)"
+          /></label>
+          <label>Tip (%) <input type="number" name="tipPct" value="18" min="0" max="50" data-type="percent" /></label>
+          <label>People <input type="number" name="people" value="3" min="1" step="1" data-type="integer" /></label>
+          <p>Total: <output name="total" data-format="currency"></output></p>
+          <p>Per person: <output name="perPerson" data-format="currency"></output></p>
+          <pre data-calc-diagnostics></pre>
+        </form>
+        <script type="text/x-datacalc" for="tip">
+          total     = bill * (1 + tipPct)
+          perPerson = total / people
+        </script>
+      </section>
+
+      <section>
+        <h2>2. SaaS Margin (HTML form)</h2>
+        <form data-calc="saas">
+          <label>Seats <input type="number" name="seats" value="25" min="1" step="1" data-type="integer" /></label>
+          <label>Price / seat <input type="number" name="price" value="29" min="0" data-type="money(USD)" /></label>
+          <label>Infra cost <input type="number" name="cost" value="140" min="0" data-type="money(USD)" /></label>
+          <p>MRR: <output name="mrr" data-format="currency"></output></p>
+          <p>Gross margin: <output name="marginPct" data-format="percent"></output></p>
+          <pre data-calc-diagnostics></pre>
+        </form>
+        <script type="text/x-datacalc" for="saas">
+          mrr       = seats * price
+          marginPct = (mrr - cost) / mrr
+        </script>
+      </section>
+
+      <section>
+        <h2>3. Programmatic <code>mount()</code> + Host Events</h2>
+        <div id="programmatic-host"></div>
+        <pre id="event-log">Edit any instance to observe host change events…</pre>
+      </section>
+    </div>
+
+    <script type="module">
+      import { load, mount, mountDocument } from '../src/index.ts';
+
+      // 1 & 2: Declarative HTML forms
+      const mountedDocs = mountDocument(document);
+
+      // 3: Programmatic API with initial host data
+      const wb = load(`
+        input qty: integer = 4 { min: 1 }
+        input unitPrice: money(USD) = 19.50 { min: 0 }
+        subtotal = qty * unitPrice
+        view form(qty, unitPrice) -> subtotal
+      `);
+      const progMounted = mount(wb, document.getElementById('programmatic-host'));
+
+      // Subscribe to changes across all three independent instances
+      const logEl = document.getElementById('event-log');
+      const lines = [];
+      const record = (label, changed, summary) => {
+        lines.unshift(`[${label}] changed: ${[...changed].join(', ')} → ${summary}`);
+        lines.length = Math.min(lines.length, 6);
+        logEl.textContent = lines.join('\n');
+      };
+
+      mountedDocs[0]?.workbook.on('change', (c) =>
+        record('tip', c.changed, `perPerson=${mountedDocs[0].workbook.get('perPerson')}`),
+      );
+      mountedDocs[1]?.workbook.on('change', (c) =>
+        record('saas', c.changed, `mrr=${mountedDocs[1].workbook.get('mrr')}`),
+      );
+      wb.on('change', (c) => record('programmatic', c.changed, `subtotal=${wb.get('subtotal')}`));
+
+      document.getElementById('toggle-theme')?.addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+      });
+
+      window.addEventListener('pagehide', () => {
+        for (const m of mountedDocs) m.destroy();
+        progMounted.destroy();
+        wb.dispose();
+      });
+    </script>
+  </body>
+</html>

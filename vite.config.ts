@@ -19,6 +19,7 @@ export default defineConfig({
         main: resolve(here, 'index.html'),
         mortgage: resolve(here, 'examples/mortgage.html'),
         views: resolve(here, 'examples/views.html'),
+        embed: resolve(here, 'examples/embed.html'),
       },
     },
   },

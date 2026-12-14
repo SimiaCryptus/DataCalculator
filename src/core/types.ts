@@ -34,7 +34,8 @@ export interface SourceRange {
   readonly col: number;
 }
 
-export type Phase = 'lex' | 'parse' | 'resolve' | 'type' | 'graph' | 'limit' | 'perf' | 'unsupported' | 'data';
+export type Phase =
+  'lex' | 'parse' | 'resolve' | 'type' | 'graph' | 'limit' | 'perf' | 'unsupported' | 'data' | 'solver';
 
 export interface Diagnostic {
   readonly severity: 'error' | 'warning' | 'info';

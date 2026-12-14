@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0a0d14" />
+    <title>Documentation · DataCalculator</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+    <script>
+      (() => {
+        let t = null;
+        try {
+          t = localStorage.getItem('datacalc-harness:theme');
+        } catch {
+          /* storage unavailable */
+        }
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+      })();
+    </script>
+    <link rel="stylesheet" href="./harness/harness.css" />
+    <link rel="stylesheet" href="./harness/docs.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <a class="docs-brand-link" href="./" aria-label="Back to DataCalculator Workbench">
+          <span class="logo" aria-hidden="true">ƒ</span>
+        </a>
+        <div>
+          <div class="brand-row">
+            <h1>DataCalculator Docs</h1>
+            <a
+              class="portal-link"
+              href="https://tools.cognotik.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="All Cognotik Tools"
+              >Cognotik Tools ↗</a
+            >
+          </div>
+          <p>Agent onboarding, language reference &amp; standalone Node.js CLI</p>
+        </div>
+      </div>
+      <div class="toolbar">
+        <a class="btn" href="./">← Workbench</a>
+        <a class="btn btn-accent" href="./datacalc.mjs" download="datacalc.mjs" title="Download standalone Node.js CLI">
+          ⬇ Download CLI (.mjs)
+        </a>
+        <button id="theme" type="button" class="btn icon" aria-label="Toggle dark mode" title="Toggle theme">◐</button>
+      </div>
+    </header>
+
+    <main class="docs-shell">
+      <aside class="docs-sidebar" aria-label="Documentation topics">
+        <nav id="docs-nav" class="docs-nav"></nav>
+        <div class="docs-cli-card">
+          <div class="docs-cli-card-title">Node.js CLI (zero deps)</div>
+          <p>Validate, evaluate, format, and share workbooks locally or in CI.</p>
+          <pre class="docs-cli-cmd"><code>curl -fsSL https://calc.cognotik.com/datacalc.mjs -o datacalc.mjs</code></pre>
+          <div class="docs-cli-actions">
+            <a class="btn" href="./datacalc.mjs" download="datacalc.mjs">⬇ datacalc.mjs</a>
+            <button id="copy-curl-btn" type="button" class="btn">Copy curl</button>
+          </div>
+        </div>
+      </aside>
+
+      <article class="docs-article">
+        <div class="docs-article-bar">
+          <span id="doc-file-badge" class="pill">docs/onboarding.md</span>
+          <div class="docs-article-actions">
+            <button id="copy-md-btn" type="button" class="btn">Copy Markdown</button>
+            <a id="raw-md-link" class="btn" href="./docs/onboarding.md" target="_blank" rel="noopener noreferrer">
+              Raw Markdown ↗
+            </a>
+          </div>
+        </div>
+        <div id="doc-body" class="doc-body">Loading documentation…</div>
+      </article>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="./harness/docs.ts"></script>
+  </body>
+</html>

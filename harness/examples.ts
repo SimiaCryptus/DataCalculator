@@ -1,21 +1,19 @@
-/** Built-in workbooks for the harness. Each one exercises a different part of the design. */
+/** Built-in workbooks for the harness. Organized across foundational demos and a 5-persona × 9-feature library. */
 
-export interface Doc {
-  source: string;
-  rows: string;
-  checks: string;
-}
+import { BLACKBOX_EXAMPLES } from './examples/blackbox';
+import { CORE_EXAMPLES } from './examples/core';
+import { CP_EXAMPLES } from './examples/cp';
+import { GOAL_SEEK_EXAMPLES } from './examples/goalSeek';
+import { LP_EXAMPLES } from './examples/lp';
+import { MILP_EXAMPLES } from './examples/milp';
+import { NLP_EXAMPLES } from './examples/nlp';
+import { OPT_1D_EXAMPLES } from './examples/opt1d';
+import { SEQUENCING_EXAMPLES } from './examples/sequencing';
+import { rows, type Example } from './examples/types';
 
-export interface Example extends Doc {
-  id: string;
-  title: string;
-  blurb: string;
-  watches: string[];
-}
+export { FEATURES, PERSONAS, type Doc, type Example, type FeatureId, type PersonaId } from './examples/types';
 
-const rows = (o: unknown): string => `${JSON.stringify(o, null, 2)}\n`;
-
-export const EXAMPLES: Example[] = [
+export const FOUNDATION_EXAMPLES: Example[] = [
   {
     id: 'mortgage',
     title: 'Mortgage calculator',
@@ -257,4 +255,17 @@ typo == 8
 `,
     watches: ['ratio', 'Lines.discount'],
   },
+];
+
+export const EXAMPLES: Example[] = [
+  ...FOUNDATION_EXAMPLES,
+  ...CORE_EXAMPLES,
+  ...GOAL_SEEK_EXAMPLES,
+  ...OPT_1D_EXAMPLES,
+  ...LP_EXAMPLES,
+  ...MILP_EXAMPLES,
+  ...NLP_EXAMPLES,
+  ...CP_EXAMPLES,
+  ...SEQUENCING_EXAMPLES,
+  ...BLACKBOX_EXAMPLES,
 ];

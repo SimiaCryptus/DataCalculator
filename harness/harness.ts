@@ -1,4 +1,5 @@
 import {
+  analyzeProblem,
   buildDiagnosticsReport,
   cellPath,
   createLogger,
@@ -17,10 +18,11 @@ import {
   textOf,
   type Diagnostic,
   type Mounted,
+  type SolveResult,
   type Value,
   type Workbook,
 } from '../src';
-import { EXAMPLES, type Doc, type Example } from './examples';
+import { EXAMPLES, FEATURES, PERSONAS, type Doc, type Example } from './examples';
 
 const log = createLogger('harness');
 installGlobalErrorHandlers('harness');
@@ -293,16 +295,20 @@ function decode(x: string): Doc | undefined {
 /* ------------------------------------------------------------------ state */
 
 type EditorId = 'source' | 'rows' | 'checks';
-type PanelId = 'preview' | 'values' | 'checks' | 'console' | 'graph' | 'changes' | 'canonical' | 'html';
-const PANELS: readonly PanelId[] = ['preview', 'values', 'checks', 'console', 'graph', 'changes', 'canonical', 'html'];
+type PanelId = 'preview' | 'values' | 'solver' | 'checks' | 'console' | 'graph' | 'changes' | 'canonical';
+const PANELS: readonly PanelId[] = [
+  'preview',
+  'values',
+  'solver',
+  'checks',
+  'console',
+  'graph',
+  'changes',
+  'canonical',
+];
 const isPanel = (id: string): id is PanelId => (PANELS as readonly string[]).includes(id);
 const SAVE_KEY = 'datacalc-harness:v1';
 const THEME_KEY = 'datacalc-harness:theme';
-const DEMOS = [
-  { href: './examples/mortgage.html', title: 'Mortgage form (data-calc)' },
-  { href: './examples/views.html', title: 'Fixed views, grid & cards' },
-  { href: './examples/embed.html', title: 'Multi-instance embed demo' },
-];
 
 interface CheckResult {
   line: number;
@@ -324,7 +330,6 @@ let checkTimer = 0;
 let activePanel: PanelId = 'preview';
 let exampleId = EXAMPLES[0]!.id;
 let watches: string[] = [];
-let htmlReady = false;
 
 const editors: Record<EditorId, Editor> = {
   source: new Editor('Workbook source', () => {
@@ -374,7 +379,21 @@ const consoleInput = h('input', {
 const consoleList = h('ul', { class: 'watches' });
 
 const exampleSelect = byId('example', HTMLSelectElement);
-for (const ex of EXAMPLES) exampleSelect.append(h('option', { value: ex.id }, ex.title));
+const groups = new Map<string, HTMLOptGroupElement>();
+const groupFor = (label: string): HTMLOptGroupElement => {
+  let g = groups.get(label);
+  if (!g) {
+    g = h('optgroup', { label });
+    groups.set(label, g);
+    exampleSelect.append(g);
+  }
+  return g;
+};
+for (const ex of EXAMPLES) {
+  const grpLabel = ex.feature ? FEATURES[ex.feature].label : 'Foundations';
+  const personaPrefix = ex.persona ? `[${PERSONAS[ex.persona].label.split(' ')[0]}] ` : '';
+  groupFor(grpLabel).append(h('option', { value: ex.id }, `${personaPrefix}${ex.title}`));
+}
 exampleSelect.append(h('option', { value: 'custom', disabled: true }, 'Custom workbook'));
 
 /* ------------------------------------------------------------------ lifecycle */
@@ -612,6 +631,9 @@ function refresh(): void {
     case 'values':
       renderValues();
       break;
+    case 'solver':
+      renderSolver();
+      break;
     case 'checks':
       renderChecks(results);
       break;
@@ -628,9 +650,126 @@ function refresh(): void {
       renderCanonical();
       break;
     case 'preview':
-    case 'html':
       break;
   }
+}
+
+let lastSolve: { wb: Workbook; result: SolveResult } | undefined;
+
+function renderSolver(): void {
+  const el = panels.solver;
+  const w = wb;
+  if (!w) {
+    el.replaceChildren(empty('Fix the source to inspect or run the solver.'));
+    return;
+  }
+  const analyzed = analyzeProblem(w._solverContext());
+  const out: Node[] = [];
+
+  const solveBtn = h('button', { type: 'button', class: 'btn primary' }, 'Solve & Apply');
+  solveBtn.addEventListener('click', () => {
+    lastSolve = { wb: w, result: w.solve({ apply: true }) };
+    refresh();
+  });
+  const previewBtn = h('button', { type: 'button', class: 'btn' }, 'Preview (No Apply)');
+  previewBtn.addEventListener('click', () => {
+    lastSolve = { wb: w, result: w.solve({ apply: false }) };
+    renderSolver();
+  });
+  const bar = h(
+    'div',
+    { class: 'solver-bar' },
+    solveBtn,
+    previewBtn,
+    pill(analyzed.problemClass, 'kind'),
+    pill(`${analyzed.vars.length} var(s)`),
+    pill(`${analyzed.constraints.length} constraint(s)`),
+  );
+  if (lastSolve?.wb === w && Object.keys(lastSolve.result.initialValues).length > 0) {
+    const revertBtn = h('button', { type: 'button', class: 'btn' }, 'Revert');
+    const prevVals = lastSolve.result.initialValues;
+    revertBtn.addEventListener('click', () => {
+      w.batch(() => {
+        for (const [path, val] of Object.entries(prevVals)) w.set(path, val);
+      });
+      refresh();
+    });
+    bar.append(revertBtn);
+  }
+  out.push(bar);
+
+  if (analyzed.vars.length === 0) {
+    out.push(empty('Declare at least one `variable` (scalar or sheet column) and a `goal` to optimize.'));
+    el.replaceChildren(...out);
+    return;
+  }
+
+  if (lastSolve?.wb === w) {
+    const res = lastSolve.result;
+    const statusCls = res.status === 'optimal' || res.status === 'feasible' ? 'good' : 'bad';
+    out.push(
+      h(
+        'p',
+        { class: 'hint' },
+        pill(res.status, statusCls),
+        ` via ${res.solver} · ${res.stats.evaluations} evals · ${res.stats.iterations} iters · ${res.stats.gasUsed} gas`,
+        res.stats.branchNodes !== undefined ? ` · ${res.stats.branchNodes} B&B nodes` : '',
+      ),
+    );
+    if (res.objective) {
+      out.push(
+        h(
+          'p',
+          { class: 'hint' },
+          `Objective (${res.objective.kind}${res.objective.expr ? ` ${res.objective.expr}` : ''}): `,
+          h('strong', {}, `${res.objective.initialValue ?? 'null'} → ${res.objective.value ?? 'null'}`),
+        ),
+      );
+    }
+
+    const vBody = h('tbody');
+    for (const v of analyzed.vars) {
+      const before = res.initialValues[v.path] ?? null;
+      const after = res.values[v.path] ?? before;
+      const rc = res.sensitivity?.reducedCosts?.[v.path];
+      vBody.append(
+        h(
+          'tr',
+          {},
+          h('td', {}, h('code', {}, v.path)),
+          h('td', {}, v.kind),
+          h('td', {}, textOf(before)),
+          h('td', {}, h('strong', {}, textOf(after))),
+          h('td', {}, rc !== undefined ? rc.toFixed(4) : '—'),
+        ),
+      );
+    }
+    out.push(
+      h('h3', {}, 'Decision Variables'),
+      tableWrap(['Variable', 'Kind', 'Before', 'After', 'Reduced Cost'], vBody),
+    );
+
+    if (res.constraints.length > 0) {
+      const cBody = h('tbody');
+      for (const c of res.constraints) {
+        cBody.append(
+          h(
+            'tr',
+            {},
+            h('td', {}, h('code', {}, c.source)),
+            h('td', {}, pill(c.ok ? 'OK' : 'VIOLATED', c.ok ? 'good' : 'bad')),
+            h('td', {}, c.slack !== undefined ? c.slack.toFixed(4) : '—'),
+            h('td', {}, c.dual !== undefined ? c.dual.toFixed(4) : '—'),
+          ),
+        );
+      }
+      out.push(h('h3', {}, 'Constraints'), tableWrap(['Constraint', 'Status', 'Slack', 'Shadow Price'], cBody));
+    }
+  } else {
+    out.push(hint('Click ', h('strong', {}, 'Solve & Apply'), ' to run the optimizer.'));
+  }
+
+  el.replaceChildren(...out);
 }
 
 function renderValues(): void {
@@ -985,32 +1124,6 @@ function renderCanonical(): void {
   );
 }
 
-function ensureHtml(): void {
-  if (htmlReady) return;
-  htmlReady = true;
-  const frame = h('iframe', { title: 'Plain HTML demo', class: 'demo-frame' });
-  const open = h('a', { class: 'btn small', target: '_blank', rel: 'noopener' }, 'Open in new tab ↗');
-  const bar = h('div', { class: 'segmented', role: 'group', 'aria-label': 'Demo page' });
-  const pick = (href: string): void => {
-    frame.src = href;
-    open.href = href;
-    for (const b of bar.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.href === href));
-  };
-  for (const d of DEMOS) {
-    const b = h('button', { type: 'button', 'data-href': d.href }, d.title);
-    b.addEventListener('click', () => {
-      pick(d.href);
-    });
-    bar.append(b);
-  }
-  panels.html.append(
-    h('div', { class: 'panel-head' }, bar, open),
-    hint('These pages use plain HTML controls with data-calc attributes and a text/x-datacalc block (§9.2).'),
-    frame,
-  );
-  pick(DEMOS[0]!.href);
-}
-
 /* ------------------------------------------------------------------ wiring */
 
 const selectEditor = tabs(byId('editor-tabs'), (id) => {
@@ -1020,7 +1133,6 @@ const selectEditor = tabs(byId('editor-tabs'), (id) => {
 const selectPanel = tabs(byId('panel-tabs'), (id) => {
   activePanel = isPanel(id) ? id : 'preview';
   for (const p of PANELS) panels[p].hidden = p !== activePanel;
-  if (activePanel === 'html') ensureHtml();
   refresh();
 });
 

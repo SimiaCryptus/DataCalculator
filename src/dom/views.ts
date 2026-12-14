@@ -111,11 +111,12 @@ function renderForm(wb: Workbook, decl: Extract<ViewDecl, { kind: 'form' }>, doc
   const controls = new Map<string, { ctl: Ctl; msg: HTMLElement }>();
   for (const f of initial.fields) {
     const label = doc.createElement('label');
-    label.className = 'dc-field';
+    label.className = f.variable ? 'dc-field dc-variable' : 'dc-field';
     const text = doc.createElement('span');
     text.textContent = f.label;
     const ctl = makeControl(doc, f.control === 'ref' ? 'text' : f.control, f.options);
     ctl.name = f.name;
+    if (f.variable) setSafeAttr(ctl, 'data-variable', 'true');
     if (ctl instanceof HTMLInputElement) {
       if (f.min !== undefined) setSafeAttr(ctl, 'min', String(f.min));
       if (f.max !== undefined) setSafeAttr(ctl, 'max', String(f.max));
@@ -144,6 +145,26 @@ function renderForm(wb: Workbook, decl: Extract<ViewDecl, { kind: 'form' }>, doc
     p.append(label, out);
     root.append(p);
     outs.push(out);
+  }
+  if (initial.solver?.hasVariables) {
+    const bar = doc.createElement('div');
+    bar.className = 'dc-solver';
+    const solveBtn = button(doc, 'Solve');
+    solveBtn.className = 'dc-solve-btn';
+    setSafeAttr(solveBtn, 'aria-label', `Solve ${initial.solver.goal}`);
+    const status = doc.createElement('output');
+    status.className = 'dc-solve-status';
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'polite');
+    solveBtn.addEventListener('click', () => {
+      const res = wb.solve();
+      status.textContent =
+        res.status === 'optimal' || res.status === 'feasible'
+          ? `${res.status} (${res.solver}, ${res.stats.evaluations} evals)`
+          : res.status;
+    });
+    bar.append(solveBtn, status);
+    root.append(bar);
   }
   const update = (): void => {
     const t = buildView(wb, decl).tree as FormTree;
@@ -204,6 +225,7 @@ export function renderTable(
   for (const c of tree.columns) {
     const th = doc.createElement('th');
     th.scope = 'col';
+    if (c.variable) setSafeAttr(th, 'data-variable', 'true');
     th.textContent = c.label;
     hr.append(th);
   }

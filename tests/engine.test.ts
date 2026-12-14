@@ -257,12 +257,16 @@ describe('graph and semantics', () => {
     expect(wb.diagnostics[0]?.code).toBe('DC1001-forbidden-name');
   });
 
-  it('preserves but flags unsolved declarations', () => {
+  it('parses and solves variable and goal declarations', () => {
     const wb = load(
       'input price: number = 10\nvariable price in [10, 100]\ngoal minimize(price)\nconstraint price >= 20',
     );
-    expect(wb.diagnostics.filter((d) => d.code === 'DC9001-unsolved')).toHaveLength(2);
+    expect(wb.diagnostics.filter((d) => d.severity === 'error')).toEqual([]);
     expect(wb.constraints()[0]).toMatchObject({ source: 'price >= 20', ok: false });
+    const res = wb.solve();
+    expect(res.status).toBe('optimal');
+    expect(wb.get('price')).toBeCloseTo(20, 6);
+    expect(wb.constraints()[0]).toMatchObject({ source: 'price >= 20', ok: true });
   });
 
   it('supports collection operations', () => {

@@ -31,8 +31,11 @@ statement      = input_decl
 input_decl     = "input" ident [ ":" type_expr ] "=" expr [ opts ] ;
 param_decl     = ident [ ":" type_expr ] "=" expr [ opts ] ;
 
-sheet_decl     = "sheet" ident [ "ordered" "by" ident ] "{" { column_decl newline } "}" ;
-column_decl    = [ "key" ] ident ":" type_expr [ "=" literal ] [ opts ]
+sheet_decl     = "sheet" ident [ "ordered" "by" ident ] "{" { sheet_member newline } "}" ;
+sheet_member   = column_decl
+               | "variable" column_decl
+               | "constraint" expr ;
+column_decl    = [ "key" ] ident ":" type_expr [ "=" literal ] [ domain_clause ] [ opts ]
                | ident [ ":" type_expr ] "=" expr [ opts ] ;
 
 constraint_decl = "constraint" expr ;
@@ -41,8 +44,13 @@ form_view      = "form" "(" ident_list ")" [ "->" ident_list ] ;
 table_view     = "table" "(" ident [ "," ident_list ] ")" ;
 value_view     = "value" "(" expr ")" ;
 
-variable_decl  = "variable" raw_rest_of_line ;
-goal_decl      = "goal" raw_rest_of_line ;
+variable_decl  = "variable" ident [ ":" type_expr ] [ "=" expr ] [ domain_clause ] [ opts ] ;
+domain_clause  = "in" "[" expr "," expr "]"
+               | "in" "{" expr { "," expr } "}" ;
+goal_decl      = "goal" ( "minimize" "(" expr ")"
+                        | "maximize" "(" expr ")"
+                        | "target" "(" expr "," expr ")"
+                        | "satisfy" [ "(" ")" ] ) ;
 
 opts           = "{" opt_entry { "," opt_entry } "}" ;
 opt_entry      = ident [ ":" expr ] ;
@@ -87,25 +95,35 @@ To welcome spreadsheet and programming habits without fragmenting saved files, t
 
 ```ts
 interface CanonicalJson {
-  datacalc: '0.1';
+  datacalc: string;
   params?: Record<string, CanonicalParam>;
   sheets?: Record<string, CanonicalSheet>;
   constraints?: string[];
   views?: string[];
-  variables?: string[];
-  goals?: string[];
+  goal?: CanonicalGoal;
+  variables?: string[]; // legacy v0.1 compatibility
+  goals?: string[]; // legacy v0.1 compatibility
+}
+
+interface CanonicalGoal {
+  kind: 'minimize' | 'maximize' | 'target' | 'satisfy';
+  expr?: string;
+  target?: string;
 }
 
 interface CanonicalParam {
   input?: true;
+  variable?: true;
   type?: string;
-  formula: string; // canonical expression string
+  formula?: string; // canonical expression string
+  discrete?: string[];
   opts?: Record<string, string | true>;
 }
 
 interface CanonicalSheet {
   orderedBy?: string;
   columns: Record<string, CanonicalColumn>;
+  constraints?: string[];
   rows?: Record<string, unknown>[]; // keyless rows include "_id"
   overrides?: Record<string, Record<string, unknown>>; // rowId -> col -> value
 }
@@ -113,8 +131,10 @@ interface CanonicalSheet {
 interface CanonicalColumn {
   type?: string;
   key?: true;
+  variable?: true;
   formula?: string; // present on computed columns
   default?: string; // present on stored columns with defaults
+  discrete?: string[];
   opts?: Record<string, string | true>;
 }
 ```

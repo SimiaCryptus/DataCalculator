@@ -29,10 +29,25 @@ const NAMES = [
   'FIRST',
   'ONE',
   'UNIQUE',
+  'ALLDIFFERENT',
   'NOT',
 ];
 /** Functions with lazy or row-binding arguments, implemented by the evaluator. */
-export const SPECIAL = ['IF', 'IFS', 'SWITCH', 'AND', 'OR', 'try', 'SORT', 'TOP', 'LOOKUP'];
+export const SPECIAL = [
+  'IF',
+  'IFS',
+  'SWITCH',
+  'AND',
+  'OR',
+  'try',
+  'SORT',
+  'TOP',
+  'LOOKUP',
+  'ALL',
+  'ANY',
+  'NO_OVERLAP',
+  'CUMULATIVE',
+];
 
 export const CANONICAL: Record<string, string> = Object.fromEntries(
   [...NAMES, ...SPECIAL].map((n) => [n.toUpperCase(), n]),
@@ -155,5 +170,17 @@ export const STDLIB: Record<string, Fn> = {
     const out: Value[] = [];
     for (const x of v as Value[]) if (!out.some((y) => deepEqual(x, y))) out.push(x);
     return out;
+  },
+  ALLDIFFERENT: (a) => {
+    const xs = flat(a);
+    const e = firstErr(xs);
+    if (e) return e;
+    const seen: Value[] = [];
+    for (const x of xs) {
+      if (x === null) continue;
+      if (seen.some((y) => deepEqual(x, y))) return false;
+      seen.push(x);
+    }
+    return true;
   },
 };

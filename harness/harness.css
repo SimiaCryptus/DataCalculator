@@ -968,13 +968,6 @@ td.is-override {
   color: var(--text);
   box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
 }
-.demo-frame {
-  width: 100%;
-  height: 560px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: #fff;
-}
 
 /* ---------- mounted DataCalculator views ---------- */
 

@@ -16,17 +16,20 @@ import {
 } from '../core/types';
 import { parseExpr, type CallExpr, type Expr } from '../language/parser';
 import { FUNCTIONS, STDLIB } from '../stdlib';
-import { parseSource, type Decl, type Opts } from '../syntax/statements';
+import { parseSource, type Decl, type GoalDecl, type Opts } from '../syntax/statements';
 import { printSource, valueLiteral } from '../syntax/printer';
 import {
   jsonToSource,
   type CanonicalColumn,
+  type CanonicalGoal,
   type CanonicalJson,
   type CanonicalOpts,
   type CanonicalParam,
   type CanonicalSheet,
 } from '../syntax/json';
 import { formatExpr } from '../language/format';
+import { solveWorkbook, solveWorkbookAsync } from '../solver';
+import type { SolveOptions, SolveResult } from '../solver/types';
 import { coerce } from './coerce';
 
 type ST = { k: 's' } | { k: 'row'; sheet: string } | { k: 'rows'; sheet: string };
@@ -74,6 +77,7 @@ export type Unsubscribe = () => void;
 export interface SchemaParam {
   name: string;
   input: boolean;
+  variable?: boolean;
   type?: string;
   min?: number;
   max?: number;
@@ -83,6 +87,7 @@ export interface SchemaColumn {
   name: string;
   stored: boolean;
   key: boolean;
+  variable?: boolean;
   overridable: boolean;
   type?: string;
   refTarget?: string;
@@ -99,22 +104,32 @@ export interface SchemaSheet {
 export interface WorkbookSchema {
   params: SchemaParam[];
   sheets: SchemaSheet[];
+  goal?: CanonicalGoal;
 }
 
-interface ColumnModel {
+export interface ColumnModel {
   name: string;
   stored: boolean;
   key: boolean;
+  variable: boolean;
   type?: string;
   refTarget?: string;
   expr?: Expr;
   default?: Expr;
+  discrete?: Expr[];
   overridable: boolean;
   opts: Opts;
 }
-interface SheetModel {
+export interface SheetConstraintModel {
+  node: string;
+  sheet: string;
+  src: string;
+  expr: Expr;
+}
+export interface SheetModel {
   name: string;
   columns: Map<string, ColumnModel>;
+  constraints: SheetConstraintModel[];
   keyCol?: string;
   rows: string[];
   ids: Set<string>;
@@ -125,14 +140,43 @@ interface SheetModel {
   ordCache?: string[] | undefined;
   ordPos?: Map<string, number> | undefined;
 }
-interface ParamModel {
+export interface ParamModel {
   name: string;
   input: boolean;
+  variable: boolean;
   type?: string;
-  expr: Expr;
+  expr?: Expr;
+  discrete?: Expr[];
   opts: Opts;
 }
-interface FormulaInfo {
+export interface GoalModel {
+  kind: GoalDecl['kind'];
+  expr?: Expr;
+  target?: Expr;
+  src: string;
+}
+export interface ConstraintModel {
+  node: string;
+  src: string;
+  expr: Expr;
+  sheet?: string;
+}
+export interface SolverContext {
+  readonly params: ReadonlyMap<string, ParamModel>;
+  readonly values: ReadonlyMap<string, Value>;
+  readonly sheets: ReadonlyMap<string, SheetModel>;
+  readonly constraints: readonly ConstraintModel[];
+  readonly goal: GoalModel | undefined;
+  readonly deps: ReadonlyMap<string, ReadonlySet<string>>;
+  readonly rdeps: ReadonlyMap<string, ReadonlySet<string>>;
+  readonly order: readonly string[];
+  readonly limits: Limits;
+  readonly selfRefs: ReadonlySet<string>;
+  orderedRows(sh: SheetModel): string[];
+  formulaInfo(node: string): FormulaInfo | undefined;
+  evalExpr(expr: Expr, env?: { sheet?: string; row?: string }): Value;
+}
+export interface FormulaInfo {
   expr: Expr;
   sheet?: string;
 }
@@ -188,7 +232,8 @@ export class Workbook {
   private readonly params = new Map<string, ParamModel>();
   private readonly values = new Map<string, Value>();
   private readonly sheets = new Map<string, SheetModel>();
-  private readonly constraintList: { node: string; src: string; expr: Expr }[] = [];
+  private readonly constraintList: ConstraintModel[] = [];
+  private goalModel: GoalModel | undefined;
   private readonly deps = new Map<string, Set<string>>();
   private readonly rdeps = new Map<string, Set<string>>();
   private readonly types = new Map<string, ST>();
@@ -250,29 +295,110 @@ export class Workbook {
     this.diagnostics.push({ severity, phase, code, message, ...extra });
   }
 
+  private isUnsolvableType(type: string | undefined): boolean {
+    if (!type) return false;
+    const base = type.replace(/\?\s*$/, '').trim();
+    return base === 'string' || base === 'date' || base === 'time' || base === 'datetime';
+  }
+
+  private defaultVariableValue(type: string | undefined, opts: Opts, discrete?: Expr[]): Value {
+    if (discrete && discrete.length > 0) {
+      return coerce(
+        type,
+        this.safe(() => this.ev(discrete[0]!, {})),
+      );
+    }
+    const base = (type ?? '').replace(/\?\s*$/, '').trim();
+    if (base === 'boolean') return false;
+    const em = /^enum\((.*)\)$/.exec(base);
+    if (em) {
+      const first = em[1]!
+        .split(',')
+        .map((s) => s.trim().replace(/^["']|["']$/g, ''))
+        .find((s) => s.length > 0);
+      return first ?? null;
+    }
+    const min = this.bound(opts, 'min');
+    const max = this.bound(opts, 'max');
+    if (min !== undefined && max !== undefined) {
+      const mid = (min + max) / 2;
+      return coerce(type, base.startsWith('integer') ? Math.round(mid) : mid);
+    }
+    if (min !== undefined) return coerce(type, min);
+    if (max !== undefined) return coerce(type, max);
+    return coerce(type, 0);
+  }
+
+  private validateVariableDecl(name: string, type: string | undefined, opts: Opts): void {
+    if (this.isUnsolvableType(type)) {
+      this.diag('solver', 'DC6001-invalid-variable-type', `Variable "${name}" has unsolvable type "${type ?? ''}"`, {
+        node: name,
+      });
+    }
+    const min = this.bound(opts, 'min');
+    const max = this.bound(opts, 'max');
+    if (min !== undefined && max !== undefined && min > max) {
+      this.diag(
+        'solver',
+        'DC6003-invalid-bounds',
+        `Variable "${name}" has invalid bounds: min (${min}) > max (${max})`,
+        { node: name },
+      );
+    }
+  }
+
   private build(decls: Decl[]): void {
     for (const d of decls) {
       switch (d.k) {
         case 'param': {
+          const existing = this.params.get(d.name);
+          // Modifier form: `input price = 10` followed by `variable price in [10, 100]`
+          if (d.variable && existing?.input) {
+            existing.variable = true;
+            if (d.type && !existing.type) existing.type = d.type;
+            if (d.discrete) existing.discrete = d.discrete;
+            Object.assign(existing.opts, d.opts);
+            if (d.expr) {
+              existing.expr = d.expr;
+              this.values.set(
+                d.name,
+                coerce(
+                  existing.type,
+                  this.safe(() => this.ev(d.expr!, {})),
+                ),
+              );
+            }
+            this.variables.push(d.name);
+            this.validateVariableDecl(d.name, existing.type, existing.opts);
+            break;
+          }
           if (this.params.has(d.name) || this.sheets.has(d.name)) {
             this.diag('resolve', 'DC2002-duplicate', `"${d.name}" is defined more than once`);
             break;
           }
-          this.params.set(d.name, {
+          const pm: ParamModel = {
             name: d.name,
             input: d.input,
+            variable: d.variable === true,
             ...(d.type ? { type: d.type } : {}),
-            expr: d.expr,
+            ...(d.expr ? { expr: d.expr } : {}),
+            ...(d.discrete ? { discrete: d.discrete } : {}),
             opts: d.opts,
-          });
-          if (d.input)
-            this.values.set(
-              d.name,
-              coerce(
-                d.type,
-                this.safe(() => this.ev(d.expr, {})),
-              ),
-            );
+          };
+          this.params.set(d.name, pm);
+          if (d.variable) {
+            this.variables.push(d.name);
+            this.validateVariableDecl(d.name, d.type, d.opts);
+          }
+          if (d.input) {
+            const init = d.expr
+              ? coerce(
+                  d.type,
+                  this.safe(() => this.ev(d.expr!, {})),
+                )
+              : this.defaultVariableValue(d.type, d.opts, d.discrete);
+            this.values.set(d.name, init);
+          }
           break;
         }
         case 'sheet': {
@@ -283,6 +409,7 @@ export class Workbook {
           const sh: SheetModel = {
             name: d.name,
             columns: new Map(),
+            constraints: [],
             rows: [],
             ids: new Set(),
             data: new Map(),
@@ -299,16 +426,28 @@ export class Workbook {
               name: c.name,
               stored: c.stored,
               key: c.key,
+              variable: c.variable === true,
               overridable: c.opts.overridable === true,
               opts: c.opts,
               ...(c.type ? { type: c.type } : {}),
               ...(refMatch ? { refTarget: refMatch[1]! } : {}),
               ...(c.stored ? (c.expr ? { default: c.expr } : {}) : { expr: c.expr! }),
+              ...(c.discrete ? { discrete: c.discrete } : {}),
             };
             sh.columns.set(c.name, col);
             sh.data.set(c.name, new Map());
             sh.overrides.set(c.name, new Map());
             if (c.key) sh.keyCol = c.name;
+            if (c.variable) {
+              this.variables.push(`${d.name}.${c.name}`);
+              this.validateVariableDecl(`${d.name}.${c.name}`, c.type, c.opts);
+            }
+          }
+          for (const sc of d.constraints ?? []) {
+            const node = `#constraint:${this.constraintList.length}`;
+            const entry: SheetConstraintModel = { node, sheet: d.name, src: sc.src, expr: sc.expr };
+            sh.constraints.push(entry);
+            this.constraintList.push({ node, sheet: d.name, src: `${d.name}: ${sc.src}`, expr: sc.expr });
           }
           if (d.orderedBy) {
             if (sh.columns.get(d.orderedBy)?.stored) sh.orderedBy = d.orderedBy;
@@ -330,14 +469,20 @@ export class Workbook {
         case 'view':
           this.views.push(d.src);
           break;
-        case 'variable':
-          this.variables.push(d.src);
-          this.diag('unsupported', 'DC9001-unsolved', `v1 does not solve variables: ${d.src}`, {}, 'info');
-          break;
-        case 'goal':
+        case 'goal': {
           this.goals.push(d.src);
-          this.diag('unsupported', 'DC9001-unsolved', `v1 does not solve goals: ${d.src}`, {}, 'info');
+          if (this.goalModel !== undefined) {
+            this.diag('solver', 'DC6002-multiple-goals', 'Workbook may declare at most one goal');
+            break;
+          }
+          this.goalModel = {
+            kind: d.kind,
+            ...(d.expr ? { expr: d.expr } : {}),
+            ...(d.target ? { target: d.target } : {}),
+            src: d.src,
+          };
           break;
+        }
       }
     }
     for (const sh of this.sheets.values()) {
@@ -361,18 +506,23 @@ export class Workbook {
     for (const sh of this.sheets.values())
       for (const c of sh.columns.values()) if (!c.stored) out.push(`${sh.name}.${c.name}`);
     for (const c of this.constraintList) out.push(c.node);
+    if (this.goalModel?.expr) out.push('#goal');
+    if (this.goalModel?.target) out.push('#goal:target');
     return out;
   }
 
   private formulaInfo(node: string): FormulaInfo | undefined {
+    if (node === '#goal') return this.goalModel?.expr ? { expr: this.goalModel.expr } : undefined;
+    if (node === '#goal:target') return this.goalModel?.target ? { expr: this.goalModel.target } : undefined;
     if (node.startsWith('#constraint:')) {
       const c = this.constraintList.find((x) => x.node === node);
-      return c ? { expr: c.expr } : undefined;
+      if (!c) return undefined;
+      return c.sheet !== undefined ? { expr: c.expr, sheet: c.sheet } : { expr: c.expr };
     }
     const dot = node.indexOf('.');
     if (dot < 0) {
       const p = this.params.get(node);
-      return p && !p.input ? { expr: p.expr } : undefined;
+      return p && !p.input && p.expr ? { expr: p.expr } : undefined;
     }
     const sheet = node.slice(0, dot);
     const col = this.sheets.get(sheet)?.columns.get(node.slice(dot + 1));
@@ -573,6 +723,35 @@ export class Workbook {
         callee.pos,
         suggest(callee.name, FUNCTIONS),
       );
+    if (fn === 'ALL' || fn === 'ANY') {
+      if (e.args.length !== 2) throw this.rerr(`${fn} needs a collection and a predicate`, 'DC2022-method');
+      const coll = this.infer(e.args[0]!, c);
+      const pred = e.args[1]!;
+      if (pred.t === 'lambda') {
+        const el: ST = coll.k === 'rows' ? { k: 'row', sheet: coll.sheet } : S;
+        this.infer(pred.body, { ...c, locals: new Map(c.locals).set(pred.param, el) });
+      } else {
+        this.infer(pred, coll.k === 'rows' ? { ...c, cand: coll.sheet } : c);
+      }
+      return S;
+    }
+    if (fn === 'NO_OVERLAP' || fn === 'CUMULATIVE') {
+      const expected = fn === 'NO_OVERLAP' ? 3 : 5;
+      if (e.args.length !== expected) throw this.rerr(`${fn} expects ${expected} arguments`, 'DC2022-method');
+      const coll = this.infer(e.args[0]!, c);
+      const rowArgCount = fn === 'NO_OVERLAP' ? 2 : 3;
+      for (let i = 1; i <= rowArgCount; i++) {
+        const arg = e.args[i]!;
+        if (arg.t === 'lambda') {
+          const el: ST = coll.k === 'rows' ? { k: 'row', sheet: coll.sheet } : S;
+          this.infer(arg.body, { ...c, locals: new Map(c.locals).set(arg.param, el) });
+        } else {
+          this.infer(arg, coll.k === 'rows' ? { ...c, cand: coll.sheet } : c);
+        }
+      }
+      if (fn === 'CUMULATIVE') this.infer(e.args[4]!, c);
+      return S;
+    }
     const args = e.args.map((a) => this.infer(a, c));
     for (const [k, v] of Object.entries(e.named)) {
       if (!((fn === 'SORT' || fn === 'TOP') && (k === 'by' || k === 'desc')))
@@ -654,6 +833,24 @@ export class Workbook {
     const broken = this.broken.get(n);
     if (info.sheet !== undefined) {
       const sh = this.sheets.get(info.sheet)!;
+      if (n.startsWith('#constraint:')) {
+        const ids = this.orderedRows(sh);
+        let allTrue: Value = true;
+        for (const id of ids) {
+          const v = broken ?? this.safe(() => this.ev(info.expr, { sheet: sh.name, row: id }));
+          if (isError(v)) {
+            allTrue = v;
+            break;
+          }
+          if (v !== true) {
+            allTrue = false;
+            break;
+          }
+        }
+        const prev = this.values.get(n);
+        this.values.set(n, allTrue);
+        return prev === undefined || !deepEqual(prev, allTrue);
+      }
       const col = n.slice(info.sheet.length + 1);
       const ids = this.orderedRows(sh);
       let next = new Map<string, Value>();
@@ -1056,6 +1253,88 @@ export class Workbook {
         }
         return out;
       }
+      case 'ALL':
+      case 'ANY': {
+        if (a.length !== 2) return tm(`${fn} needs a collection and a predicate`);
+        const coll = this.ev(a[0]!, env);
+        if (isError(coll)) return coll;
+        if (!Array.isArray(coll)) return tm(`${fn} needs a collection`);
+        const pred = a[1]!;
+        let sawNull = false;
+        for (const el of coll as Value[]) {
+          let v: Value;
+          if (pred.t === 'lambda') {
+            v = this.ev(pred.body, { ...env, locals: new Map(env.locals ?? []).set(pred.param, el) });
+          } else if (isRef(el)) {
+            v = this.ev(pred, { ...env, cand: el });
+          } else {
+            v = this.ev(pred, env);
+          }
+          if (isError(v)) return v;
+          if (v === null) {
+            sawNull = true;
+            continue;
+          }
+          if (typeof v !== 'boolean') return tm(`${fn} predicate must evaluate to boolean`);
+          if (fn === 'ALL' && !v) return false;
+          if (fn === 'ANY' && v) return true;
+        }
+        return sawNull ? null : fn === 'ALL';
+      }
+      case 'NO_OVERLAP':
+      case 'CUMULATIVE': {
+        const expected = fn === 'NO_OVERLAP' ? 3 : 5;
+        if (a.length !== expected) return tm(`${fn} expects ${expected} arguments`);
+        const coll = this.ev(a[0]!, env);
+        if (isError(coll)) return coll;
+        if (!Array.isArray(coll)) return tm(`${fn} needs a collection`);
+        const evalRowArg = (arg: Expr, el: Value): Value => {
+          if (arg.t === 'lambda') {
+            return this.ev(arg.body, { ...env, locals: new Map(env.locals ?? []).set(arg.param, el) });
+          }
+          return isRef(el) ? this.ev(arg, { ...env, cand: el }) : this.ev(arg, env);
+        };
+        const intervals: { s: number; d: number; q: number }[] = [];
+        for (const el of coll as Value[]) {
+          const sv = evalRowArg(a[1]!, el);
+          const dv = evalRowArg(a[2]!, el);
+          if (isError(sv)) return sv;
+          if (isError(dv)) return dv;
+          if (sv === null || dv === null) continue;
+          if (typeof sv !== 'number' || typeof dv !== 'number') return tm(`${fn} start and duration must be numbers`);
+          let q = 1;
+          if (fn === 'CUMULATIVE') {
+            const qv = evalRowArg(a[3]!, el);
+            if (isError(qv)) return qv;
+            if (qv === null) continue;
+            if (typeof qv !== 'number') return tm('CUMULATIVE demand must be a number');
+            q = qv;
+          }
+          if (dv > 0) intervals.push({ s: sv, d: dv, q });
+        }
+        if (fn === 'NO_OVERLAP') {
+          for (let i = 0; i < intervals.length; i++) {
+            const ai = intervals[i]!;
+            for (let j = i + 1; j < intervals.length; j++) {
+              const aj = intervals[j]!;
+              if (ai.s < aj.s + aj.d && aj.s < ai.s + ai.d) return false;
+            }
+          }
+          return true;
+        }
+        const capV = this.ev(a[4]!, env);
+        if (isError(capV)) return capV;
+        if (typeof capV !== 'number') return tm('CUMULATIVE capacity must be a number');
+        for (const iv of intervals) {
+          const t = iv.s;
+          let load = 0;
+          for (const other of intervals) {
+            if (other.s <= t && t < other.s + other.d) load += other.q;
+          }
+          if (load > capV + 1e-9) return false;
+        }
+        return true;
+      }
       case 'LOOKUP': {
         if (a.length !== 2) return tm('LOOKUP needs a sheet and a key');
         const coll = this.ev(a[0]!, env),
@@ -1279,7 +1558,31 @@ export class Workbook {
   }
   /** Canonical text syntax, with current input values as their defaults (§11.1). Rows live in toJSON(). */
   toSource(): string {
-    return printSource(this.decls, (n) =>
+    const seenParams = new Set<string>();
+    const normalized: Decl[] = [];
+    for (const d of this.decls) {
+      if (d.k === 'param') {
+        if (seenParams.has(d.name)) continue;
+        seenParams.add(d.name);
+        const pm = this.params.get(d.name);
+        if (pm) {
+          normalized.push({
+            k: 'param',
+            name: pm.name,
+            input: pm.input,
+            ...(pm.variable ? { variable: true } : {}),
+            ...(pm.type ? { type: pm.type } : {}),
+            ...(pm.expr ? { expr: pm.expr } : {}),
+            src: d.src,
+            ...(pm.discrete ? { discrete: pm.discrete } : {}),
+            opts: pm.opts,
+          });
+          continue;
+        }
+      }
+      normalized.push(d);
+    }
+    return printSource(normalized, (n) =>
       this.params.get(n)?.input ? valueLiteral(this.values.get(n) ?? null) : undefined,
     );
   }
@@ -1288,20 +1591,27 @@ export class Workbook {
     const params: Record<string, CanonicalParam> = {};
     const sheets: Record<string, CanonicalSheet> = {};
     const constraints: string[] = [],
-      views: string[] = [],
-      variables: string[] = [],
-      goals: string[] = [];
+      views: string[] = [];
+    let goal: CanonicalGoal | undefined;
     for (const d of this.decls) {
       switch (d.k) {
         case 'param': {
           if (Object.hasOwn(params, d.name)) break;
-          const isInput = d.input && this.params.get(d.name)?.input === true;
-          const formula = isInput ? valueLiteral(this.values.get(d.name) ?? null) : formatExpr(d.expr);
+          const pm = this.params.get(d.name);
+          const isInput = pm?.input === true;
+          const isVar = pm?.variable === true;
+          const formula = isInput
+            ? valueLiteral(this.values.get(d.name) ?? null)
+            : pm?.expr
+              ? formatExpr(pm.expr)
+              : 'null';
           params[d.name] = {
-            ...(d.input ? { input: true as const } : {}),
-            ...(d.type ? { type: d.type } : {}),
+            ...(isInput && !isVar ? { input: true as const } : {}),
+            ...(isVar ? { variable: true as const } : {}),
+            ...(pm?.type ? { type: pm.type } : {}),
             formula,
-            ...optsJson(d.opts),
+            ...(pm?.discrete?.length ? { discrete: pm.discrete.map(formatExpr) } : {}),
+            ...optsJson(pm?.opts ?? d.opts),
           };
           break;
         }
@@ -1314,7 +1624,9 @@ export class Workbook {
             columns[c.name] = {
               ...(c.type ? { type: c.type } : {}),
               ...(c.key ? { key: true as const } : {}),
+              ...(c.variable ? { variable: true as const } : {}),
               ...(c.expr ? (c.stored ? { default: formatExpr(c.expr) } : { formula: formatExpr(c.expr) }) : {}),
+              ...(c.discrete?.length ? { discrete: c.discrete.map(formatExpr) } : {}),
               ...optsJson(c.opts),
             };
           }
@@ -1329,9 +1641,11 @@ export class Workbook {
           for (const [col, m] of sh.overrides) {
             for (const [id, v] of m) (overrides[id] ??= {})[col] = jsonValue(v);
           }
+          const shConstraints = sh.constraints.map((sc) => formatExpr(sc.expr));
           sheets[d.name] = {
             ...(sh.orderedBy ? { orderedBy: sh.orderedBy } : {}),
             columns,
+            ...(shConstraints.length ? { constraints: shConstraints } : {}),
             rows,
             ...(Object.keys(overrides).length ? { overrides } : {}),
           };
@@ -1343,15 +1657,24 @@ export class Workbook {
         case 'view':
           views.push(d.src);
           break;
-        case 'variable':
-          variables.push(d.src);
+        case 'goal': {
+          goal ??= {
+            kind: d.kind,
+            ...(d.expr ? { expr: formatExpr(d.expr) } : {}),
+            ...(d.target ? { target: formatExpr(d.target) } : {}),
+          };
           break;
-        case 'goal':
-          goals.push(d.src);
-          break;
+        }
       }
     }
-    return { datacalc: '1.0', params, sheets, constraints, views, variables, goals };
+    return {
+      datacalc: '1.0',
+      params,
+      sheets,
+      constraints,
+      views,
+      ...(goal ? { goal } : {}),
+    };
   }
   // ---------- introspection for views (M5) ----------
   private bound(o: Opts, k: string): number | undefined {
@@ -1371,10 +1694,12 @@ export class Workbook {
   }
   /** Names, types, keys, refs and bounds of every param and column. */
   schema(): WorkbookSchema {
+    const g = this.goalModel;
     return {
       params: [...this.params.values()].map((p) => ({
         name: p.name,
         input: p.input,
+        ...(p.variable ? { variable: true } : {}),
         ...(p.type ? { type: p.type } : {}),
         ...this.bounds(p.opts),
       })),
@@ -1386,12 +1711,40 @@ export class Workbook {
           name: c.name,
           stored: c.stored,
           key: c.key,
+          ...(c.variable ? { variable: true } : {}),
           overridable: c.overridable,
           ...(c.type ? { type: c.type } : {}),
           ...(c.refTarget ? { refTarget: c.refTarget } : {}),
           ...this.bounds(c.opts),
         })),
       })),
+      ...(g
+        ? {
+            goal: {
+              kind: g.kind,
+              ...(g.expr ? { expr: formatExpr(g.expr) } : {}),
+              ...(g.target ? { target: formatExpr(g.target) } : {}),
+            },
+          }
+        : {}),
+    };
+  }
+  /** Internal read-only snapshot for the solver engine. */
+  _solverContext(): SolverContext {
+    return {
+      params: this.params,
+      values: this.values,
+      sheets: this.sheets,
+      constraints: this.constraintList,
+      goal: this.goalModel,
+      deps: this.deps,
+      rdeps: this.rdeps,
+      order: this.order,
+      limits: this.limits,
+      selfRefs: this.selfRefs,
+      orderedRows: (sh) => this.orderedRows(sh),
+      formulaInfo: (node) => this.formulaInfo(node),
+      evalExpr: (expr, env) => this.safe(() => this.ev(expr, env ?? {})),
     };
   }
   /** Validation messages for an input param or a cell: bad input, `required`, `min`, `max` (§6.1). */
@@ -1435,6 +1788,30 @@ export class Workbook {
       throw e;
     }
     return this.safe(() => this.ev(expr, at ? { sheet: at.sheet, row: at.row } : {}));
+  }
+
+  /** Solve the workbook's optimization goal (or an ad-hoc goal) deterministically. */
+  solve(opts?: SolveOptions): SolveResult {
+    return solveWorkbook(this, opts);
+  }
+
+  /** Asynchronous solve supporting AbortSignal, progress callbacks, and async WASM backends. */
+  solveAsync(opts?: SolveOptions): Promise<SolveResult> {
+    return solveWorkbookAsync(this, opts);
+  }
+
+  /** Convenience helper for 1D goal seek: vary `variablePath` until `targetExpr == targetValue`. */
+  goalSeek(
+    targetExpr: string,
+    targetValue: number,
+    variablePath: string,
+    opts?: Omit<SolveOptions, 'goal' | 'vary'>,
+  ): SolveResult {
+    return solveWorkbook(this, {
+      ...opts,
+      goal: { kind: 'target', expr: targetExpr, target: String(targetValue) },
+      vary: [variablePath],
+    });
   }
 
   dispose(): void {

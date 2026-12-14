@@ -5,22 +5,32 @@ import { parseExpr } from '../language/parser';
 export type CanonicalOpts = Record<string, string | true>;
 export interface CanonicalParam {
   input?: true;
+  variable?: true;
   type?: string;
-  formula: string;
+  formula?: string;
+  discrete?: string[];
   opts?: CanonicalOpts;
 }
 export interface CanonicalColumn {
   type?: string;
   key?: true;
+  variable?: true;
   formula?: string;
   default?: string;
+  discrete?: string[];
   opts?: CanonicalOpts;
 }
 export interface CanonicalSheet {
   orderedBy?: string;
   columns: Record<string, CanonicalColumn>;
+  constraints?: string[];
   rows?: Record<string, unknown>[];
   overrides?: Record<string, Record<string, unknown>>;
+}
+export interface CanonicalGoal {
+  kind: 'minimize' | 'maximize' | 'target' | 'satisfy';
+  expr?: string;
+  target?: string;
 }
 export interface CanonicalJson {
   datacalc: string;
@@ -28,6 +38,7 @@ export interface CanonicalJson {
   sheets?: Record<string, CanonicalSheet>;
   constraints?: string[];
   views?: string[];
+  goal?: CanonicalGoal;
   variables?: string[];
   goals?: string[];
 }
@@ -109,10 +120,33 @@ export function jsonToSource(json: CanonicalJson): FromJson {
     const what = `param ${pn}`;
     if (!name(pn, 'params') || !isObj(p)) continue;
     const t = type(p.type, what),
-      o = opts(p.opts, what),
+      o = opts(p.opts, what);
+    if (t === null || o === null) continue;
+    let f: string | undefined;
+    if (p.formula !== undefined) {
       f = fx(p.formula, what);
-    if (t === null || o === null || f === undefined) continue;
-    lines.push(`${p.input === true ? 'input ' : ''}${pn}${t} = ${f}${o}`);
+      if (f === undefined) continue;
+    } else if (p.variable !== true) {
+      bad(`${what}: expected formula text`);
+      continue;
+    }
+    let disc = '';
+    if (Array.isArray(p.discrete) && p.discrete.length) {
+      const items: string[] = [];
+      let ok = true;
+      for (const item of p.discrete) {
+        const d = fx(item, `${what} discrete`);
+        if (d === undefined) {
+          ok = false;
+          break;
+        }
+        items.push(d);
+      }
+      if (!ok) continue;
+      disc = ` in { ${items.join(', ')} }`;
+    }
+    const prefix = p.variable === true ? 'variable ' : p.input === true ? 'input ' : '';
+    lines.push(`${prefix}${pn}${t}${f !== undefined ? ` = ${f}` : ''}${disc}${o}`);
   }
 
   for (const [sn, sh] of Object.entries(isObj(json.sheets) ? json.sheets : {})) {
@@ -133,7 +167,27 @@ export function jsonToSource(json: CanonicalJson): FromJson {
         if (x === undefined) continue;
         rhs = ` = ${x}`;
       }
-      members.push(`  ${c.key === true ? 'key ' : ''}${cn}${t}${rhs}${o}`);
+      let disc = '';
+      if (Array.isArray(c.discrete) && c.discrete.length) {
+        const items: string[] = [];
+        let ok = true;
+        for (const item of c.discrete) {
+          const d = fx(item, `${what} discrete`);
+          if (d === undefined) {
+            ok = false;
+            break;
+          }
+          items.push(d);
+        }
+        if (!ok) continue;
+        disc = ` in { ${items.join(', ')} }`;
+      }
+      const prefix = c.key === true ? 'key ' : c.variable === true ? 'variable ' : '';
+      members.push(`  ${prefix}${cn}${t}${rhs}${disc}${o}`);
+    }
+    for (const sc of Array.isArray(sh.constraints) ? sh.constraints : []) {
+      const f = fx(sc, `sheet ${sn} constraint`);
+      if (f !== undefined) members.push(`  constraint ${f}`);
     }
     lines.push(`sheet ${sn}${ord ? ` ordered by ${ord}` : ''} {\n${members.join('\n')}\n}`);
     // Untrusted input: the declared type says array-or-undefined, but anything may arrive.
@@ -153,6 +207,25 @@ export function jsonToSource(json: CanonicalJson): FromJson {
   for (const c of Array.isArray(json.constraints) ? json.constraints : []) {
     const f = fx(c, 'constraint');
     if (f !== undefined) lines.push(`constraint ${f}`);
+  }
+  if (json.goal !== undefined) {
+    if (!isObj(json.goal)) {
+      bad('goal must be an object');
+    } else {
+      const gk: unknown = json.goal.kind;
+      if (gk === 'satisfy') {
+        lines.push('goal satisfy');
+      } else if (gk === 'minimize' || gk === 'maximize') {
+        const f = fx(json.goal.expr, 'goal');
+        if (f !== undefined) lines.push(`goal ${gk}(${f})`);
+      } else if (gk === 'target') {
+        const f = fx(json.goal.expr, 'goal expr');
+        const tgt = fx(json.goal.target, 'goal target');
+        if (f !== undefined && tgt !== undefined) lines.push(`goal target(${f}, ${tgt})`);
+      } else {
+        bad(`Invalid goal kind "${textOf(gk)}"`);
+      }
+    }
   }
   const raw = (list: unknown, kw: string): void => {
     for (const s of Array.isArray(list) ? list : []) {

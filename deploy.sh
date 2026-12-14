@@ -22,8 +22,24 @@ fi
 aws s3 sync "$OUT/" "s3://$BUCKET/" \
   --delete \
   --exclude "*.html" \
+  --exclude "docs/*.md" \
+  --exclude "datacalc.mjs" \
   --exclude "error.html" \
   --cache-control "public, max-age=31536000, immutable"
+
+# Unhashed Markdown docs: revalidate on deploy.
+aws s3 sync "$OUT/docs/" "s3://$BUCKET/docs/" \
+  --exclude "*" \
+  --include "*.md" \
+  --content-type "text/markdown; charset=utf-8" \
+  --cache-control "no-cache"
+
+# Standalone Node.js CLI bundle: revalidate on deploy.
+if [ -f "$OUT/datacalc.mjs" ]; then
+  aws s3 cp "$OUT/datacalc.mjs" "s3://$BUCKET/datacalc.mjs" \
+    --content-type "application/javascript; charset=utf-8" \
+    --cache-control "no-cache"
+fi
 
 # HTML: always revalidate so new deploys show up immediately.
 aws s3 sync "$OUT/" "s3://$BUCKET/" \

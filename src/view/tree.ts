@@ -12,6 +12,7 @@ export interface FieldNode {
   label: string;
   type?: string;
   control: ControlKind;
+  variable?: boolean;
   value: Value;
   display: string;
   options: string[];
@@ -33,6 +34,7 @@ export interface ColumnNode {
   type?: string;
   control: ControlKind;
   editable: boolean;
+  variable?: boolean;
   overridable: boolean;
   refTarget?: string;
   options: string[];
@@ -64,6 +66,10 @@ export interface FormTree {
   kind: 'form';
   fields: FieldNode[];
   outputs: OutputNode[];
+  solver?: {
+    goal: string;
+    hasVariables: boolean;
+  };
 }
 export interface TableTree {
   kind: 'table';
@@ -231,6 +237,7 @@ function buildForm(
       label: labelFor(n),
       ...(p.type !== undefined ? { type: p.type } : {}),
       control: controlFor(p.type),
+      ...(p.variable ? { variable: true } : {}),
       value,
       display: toDisplay(p.type, value),
       options: enumOptions(p.type),
@@ -249,7 +256,22 @@ function buildForm(
     }
     outputs.push(outputNode(wb, n, p.type));
   }
-  return { kind: 'form', fields, outputs };
+  const hasVariables =
+    schema.params.some((p) => p.variable === true) ||
+    schema.sheets.some((sh) => sh.columns.some((c) => c.variable === true));
+  const goalText = schema.goal
+    ? schema.goal.kind === 'satisfy'
+      ? 'satisfy'
+      : schema.goal.kind === 'target'
+        ? `target(${schema.goal.expr ?? ''}, ${schema.goal.target ?? ''})`
+        : `${schema.goal.kind}(${schema.goal.expr ?? ''})`
+    : undefined;
+  return {
+    kind: 'form',
+    fields,
+    outputs,
+    ...(goalText !== undefined ? { solver: { goal: goalText, hasVariables } } : {}),
+  };
 }
 
 function buildTable(
@@ -281,6 +303,7 @@ function buildTable(
       ...(r.col.type !== undefined ? { type: r.col.type } : {}),
       control: controlFor(r.col.type),
       editable,
+      ...(top && r.col.variable ? { variable: true } : {}),
       overridable: top && r.col.overridable,
       ...(top && r.col.refTarget ? { refTarget: r.col.refTarget } : {}),
       options: enumOptions(r.col.type),

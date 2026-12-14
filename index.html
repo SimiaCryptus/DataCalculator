@@ -49,6 +49,14 @@
         </label>
         <button id="reset" type="button" class="btn">Reset</button>
         <button id="share" type="button" class="btn">Copy link</button>
+        <a class="btn" href="./docs.html" title="Agent onboarding, language &amp; CLI documentation">Docs</a>
+        <a
+          class="btn"
+          href="./datacalc.mjs"
+          download="datacalc.mjs"
+          title="Download standalone zero-dependency Node.js CLI (datacalc.mjs)"
+          >⬇ CLI</a
+        >
         <button id="install-app" type="button" class="btn" hidden>Install app</button>
         <button id="theme" type="button" class="btn icon" aria-label="Toggle dark mode" title="Toggle theme">◐</button>
         <button
@@ -82,12 +90,12 @@
         <div class="tabs" role="tablist" id="panel-tabs" aria-label="Output">
           <button role="tab" data-tab="preview">Preview</button>
           <button role="tab" data-tab="values">Values</button>
+          <button role="tab" data-tab="solver">Solver</button>
           <button role="tab" data-tab="checks">Checks <span class="badge" id="badge-checks"></span></button>
           <button role="tab" data-tab="console">Console</button>
           <button role="tab" data-tab="graph">Graph</button>
           <button role="tab" data-tab="changes">Changes <span class="badge" id="badge-changes"></span></button>
           <button role="tab" data-tab="canonical">Canonical</button>
-          <button role="tab" data-tab="html">HTML demos</button>
         </div>
         <div class="panels" id="panels"></div>
       </section>
@@ -118,6 +126,20 @@
       <section class="about-section">
         <h3>Links &amp; Documentation</h3>
         <ul class="about-links">
+          <li>
+            <a href="./docs.html?doc=onboarding">Agent Onboarding &amp; Docs Reader</a>
+          </li>
+          <li>
+            <a href="./docs.html?doc=language">Language &amp; Standard Library Reference</a>
+          </li>
+          <li>
+            <a href="./docs.html?doc=optimization">Optimization &amp; Solvers Guide</a> ·
+            <a href="./docs.html?doc=constraint-solving">CP &amp; Sequencing</a>
+          </li>
+          <li>
+            <a href="./docs.html?doc=cli">Node.js CLI Reference</a> ·
+            <a href="./datacalc.mjs" download="datacalc.mjs">Download <code>datacalc.mjs</code> ⬇</a>
+          </li>
           <li>
             <a href="https://tools.cognotik.com" target="_blank" rel="noopener noreferrer">Cognotik Tools Portal ↗</a>
           </li>

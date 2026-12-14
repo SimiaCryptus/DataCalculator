@@ -24,18 +24,24 @@ export function printSource(decls: readonly Decl[], inputValue?: (name: string) 
   for (const d of decls) {
     switch (d.k) {
       case 'param': {
-        const rhs = (d.input ? inputValue?.(d.name) : undefined) ?? formatExpr(d.expr);
+        const rhs = (d.input ? inputValue?.(d.name) : undefined) ?? (d.expr ? formatExpr(d.expr) : undefined);
+        const prefix = d.variable ? 'variable ' : d.input ? 'input ' : '';
+        const disc = d.discrete?.length ? ` in { ${d.discrete.map(formatExpr).join(', ')} }` : '';
         blocks.push({
           sheet: false,
-          text: `${d.input ? 'input ' : ''}${d.name}${d.type ? `: ${d.type}` : ''} = ${rhs}${printOpts(d.opts)}`,
+          text: `${prefix}${d.name}${d.type ? `: ${d.type}` : ''}${rhs !== undefined ? ` = ${rhs}` : ''}${disc}${printOpts(d.opts)}`,
         });
         break;
       }
       case 'sheet': {
-        const lines = d.columns.map(
-          (c) =>
-            `  ${c.key ? 'key ' : ''}${c.name}${c.type ? `: ${c.type}` : ''}${c.expr ? ` = ${formatExpr(c.expr)}` : ''}${printOpts(c.opts)}`,
-        );
+        const lines = d.columns.map((c) => {
+          const prefix = c.key ? 'key ' : c.variable ? 'variable ' : '';
+          const disc = c.discrete?.length ? ` in { ${c.discrete.map(formatExpr).join(', ')} }` : '';
+          return `  ${prefix}${c.name}${c.type ? `: ${c.type}` : ''}${c.expr ? ` = ${formatExpr(c.expr)}` : ''}${disc}${printOpts(c.opts)}`;
+        });
+        for (const sc of d.constraints ?? []) {
+          lines.push(`  constraint ${formatExpr(sc.expr)}`);
+        }
         blocks.push({
           sheet: true,
           text: `sheet ${d.name}${d.orderedBy ? ` ordered by ${d.orderedBy}` : ''} {\n${lines.join('\n')}${lines.length ? '\n' : ''}}`,
@@ -45,8 +51,17 @@ export function printSource(decls: readonly Decl[], inputValue?: (name: string) 
       case 'constraint':
         blocks.push({ sheet: false, text: `constraint ${formatExpr(d.expr)}` });
         break;
-      default:
+      case 'goal': {
+        let text: string;
+        if (d.kind === 'satisfy') text = 'goal satisfy';
+        else if (d.kind === 'target') text = `goal target(${formatExpr(d.expr!)}, ${formatExpr(d.target!)})`;
+        else text = `goal ${d.kind}(${formatExpr(d.expr!)})`;
+        blocks.push({ sheet: false, text });
+        break;
+      }
+      case 'view':
         blocks.push({ sheet: false, text: d.src });
+        break;
     }
   }
   let out = '';

@@ -2,6 +2,7 @@ dist/
 site-dist/
 coverage/
 reports/
+terraform/.terraform/
 **/fixtures/**
 **/__snapshots__/**
 test/**/*.md

@@ -55,21 +55,21 @@ DataCalculator keeps what spreadsheets do best—live formulas, totals, cross-re
 
 The DataCalculator workbench is a two-pane browser workspace:
 
-- **Top bar**: Switch between built-in examples (Mortgage, Orders & Products, Running Balance, Org Hierarchy, and more), reset the current example, copy a self-contained **Share link** encoding the entire workbook in the URL hash, install the app offline, toggle light/dark mode, or open **About** for links and diagnostics.
+- **Top bar**: Switch between 50+ built-in examples grouped by feature and solver across 5 user personas (Financial Analyst, Operations, Product, Healthcare, and Engineering), reset the current example, copy a self-contained **Share link** encoding the entire workbook in the URL hash, install the app offline, toggle light/dark mode, or open **About** for links and diagnostics.
 - **Left pane (Workbook)**:
   - **Source**: Edit inputs, sheets, formulas, constraints, and views.
   - **Rows (JSON)**: Edit structured row data for each sheet.
   - **Checks**: Write one boolean assertion per line (e.g., `payment > 0`) to verify model invariants live.
   - **Diagnostics**: Plain-language errors and warnings with "did you mean?" suggestions that jump straight to the source location.
 - **Right pane (Output)**:
-  - **Preview**: Live interactive form and editable tables generated automatically from the workbook.
+  - **Preview**: Live interactive form and editable tables generated automatically from the workbook (with a built-in **Solve** bar when a `goal` is declared).
   - **Values**: Every named parameter, sheet row, computed value, and override.
+  - **Solver**: Detected problem class (`1d-root`, `1d-opt`, `lp`, `milp`, `nlp-smooth`, `cp`, `sequencing`, `blackbox`), **Solve & Apply** / **Preview** / **Revert** controls, variable before/after diffs, reduced costs, constraint slacks, and shadow prices.
   - **Checks**: Live pass/fail summary for your checks and declared constraints.
   - **Console**: Ad-hoc watch expressions that re-evaluate on every edit.
   - **Graph**: Topological evaluation order, dependency table, and copyable Mermaid diagram.
   - **Changes**: Live incremental change log showing that only affected nodes recalculate.
   - **Canonical**: Standardized text and JSON representations with an automated lossless round-trip check.
-  - **HTML demos**: Live previews of plain HTML pages brought to life by `<script type="text/x-datacalc">`.
 
 ---
 

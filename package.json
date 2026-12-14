@@ -7,10 +7,14 @@
   "exports": {
     ".": "./src/index.ts"
   },
+  "bin": {
+    "datacalc": "./dist/datacalc.mjs"
+  },
   "scripts": {
     "clean": "node -e \"fs.rmSync('dist',{recursive:true,force:true});fs.rmSync('coverage',{recursive:true,force:true});fs.rmSync('reports',{recursive:true,force:true})\"",
-    "build": "npm run clean && tsc -p tsconfig.build.json && tsc -p tsconfig.build.node.json",
-    "build:site": "vite build",
+    "build": "npm run clean && tsc -p tsconfig.build.json && tsc -p tsconfig.build.node.json && npm run build:cli",
+    "build:cli": "node scripts/build-cli.mjs",
+    "build:site": "npm run build:cli && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint . --max-warnings=0",

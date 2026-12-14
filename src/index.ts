@@ -10,6 +10,7 @@ export {
   type CanonicalSheet,
   type CanonicalColumn,
   type CanonicalParam,
+  type CanonicalGoal,
 } from './syntax/json';
 export { STDLIB, FUNCTIONS } from './stdlib';
 export {
@@ -24,6 +25,38 @@ export {
   type SchemaSheet,
   type SchemaColumn,
 } from './engine/workbook';
+export {
+  DEFAULT_SOLVER_LIMITS,
+  analyzeProblem,
+  createCpSatBackend,
+  createHighsBackend,
+  extractCpProblem,
+  linearIrToCplexLp,
+  type AnalyzedProblem,
+  type BackendSolution,
+  type ConstraintReport,
+  type CpBinaryConstraint,
+  type CpGlobalConstraint,
+  type CpProblemIR,
+  type CpSatLike,
+  type CpSatSolutionLike,
+  type DecisionVar,
+  type ExprClass,
+  type HighsLike,
+  type HighsSolutionLike,
+  type LinearConstraintIR,
+  type LinearProblemIR,
+  type ProblemClass,
+  type SolveOptions,
+  type SolveProgress,
+  type SolveResult,
+  type SolveStatus,
+  type SolverBackend,
+  type SolverLimits,
+  type TrialGradResult,
+  type TrialOracle,
+  type TrialResult,
+} from './solver';
 export { coerce } from './engine/coerce';
 export { formatValue } from './format';
 export * from './view';

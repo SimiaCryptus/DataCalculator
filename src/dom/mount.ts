@@ -1,7 +1,7 @@
 import { err, isError, isRef, type Value } from '../core/types';
 import { isNumericType } from '../engine/coerce';
 import { load, type LoadOptions } from '../engine/workbook';
-import { readPath } from '../view/tree';
+import { readPath, toDisplay } from '../view/tree';
 import { isSafeAttr, setSafeAttr } from './safe';
 import { mount, renderTable, show, type Mounted, type Part } from './views';
 
@@ -123,8 +123,10 @@ export function mountForm(form: HTMLFormElement, formulas: string, opts: LoadOpt
   }
 
   let src = '';
-  for (const [name, { type, els }] of controls)
-    src += `input ${name}: ${type} = null${constraintOpts(els[0]!, type)}\n`;
+  for (const [name, { type, els }] of controls) {
+    const isVar = els.some((el) => el.hasAttribute('data-variable'));
+    src += `${isVar ? 'variable' : 'input'} ${name}: ${type} = null${constraintOpts(els[0]!, type)}\n`;
+  }
   const inline: [Element, string][] = [];
   form.querySelectorAll('[data-formula]').forEach((el, i) => {
     const name = `__inline${i}`;
@@ -223,6 +225,30 @@ export function mountForm(form: HTMLFormElement, formulas: string, opts: LoadOpt
     }
   };
 
+  const solveBtns = Array.from(form.querySelectorAll<HTMLElement>('[data-calc-solve]'));
+  const solveStatusEl = form.querySelector<HTMLElement>('[data-calc-solve-status]');
+  const onSolveClick = (): void => {
+    const res = wb.solve();
+    if (res.status === 'optimal' || res.status === 'feasible') {
+      for (const [name, { els, type }] of controls) {
+        if (!(name in res.values)) continue;
+        const val = wb.get(name);
+        const disp = toDisplay(type, val);
+        for (const el of els) {
+          if (el instanceof HTMLInputElement && el.type === 'checkbox') el.checked = val === true;
+          else el.value = disp;
+        }
+      }
+    }
+    if (solveStatusEl) {
+      solveStatusEl.textContent =
+        res.status === 'optimal' || res.status === 'feasible'
+          ? `${res.status} (${res.solver}, ${res.stats.evaluations} evals)`
+          : res.status;
+    }
+  };
+  for (const btn of solveBtns) btn.addEventListener('click', onSolveClick);
+
   const onInput = (ev: Event): void => {
     const t = ev.target;
     if (!(t instanceof HTMLInputElement || t instanceof HTMLSelectElement || t instanceof HTMLTextAreaElement)) return;
@@ -245,6 +271,7 @@ export function mountForm(form: HTMLFormElement, formulas: string, opts: LoadOpt
       form.removeEventListener('input', onInput);
       form.removeEventListener('change', onInput);
       form.removeEventListener('submit', onSubmit);
+      for (const btn of solveBtns) btn.removeEventListener('click', onSolveClick);
       for (const p of parts) p.destroy?.();
       unsub();
       wb.dispose();

@@ -23,8 +23,9 @@ A DataCalculator **Workbook** is a closed, deterministic system of typed values 
    - **Overridable Computed Columns** (`{ overridable }`) permit a per-cell manual override while keeping the underlying formula value inspectable.
 4. **Constraints**:
    - Boolean formulas (`constraint expr`) evaluated against the live model to surface domain invariants.
-5. **Views, Variables & Goals**:
-   - Declarative projections (`view form(...)`, `view table(...)`, `view value(...)`) and forward-compatible solver declarations (`variable`, `goal`).
+5. **Views, Decision Variables & Goals**:
+   - Declarative projections (`view form(...)`, `view table(...)`, `view value(...)`).
+   - First-class optimization and constraint-solving declarations (`variable` params and sheet columns, sheet-scoped `constraint`, `goal minimize/maximize/target/satisfy`) solved deterministically via `wb.solve()` / `wb.goalSeek()` without mutating the workbook until a verified solution is committed in a single `batch()`. See [`optimization.md`](optimization.md) and [`constraint-solving.md`](constraint-solving.md).
 
 ---
 

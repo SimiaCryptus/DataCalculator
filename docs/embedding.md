@@ -105,16 +105,25 @@ For untrusted third-party pages or strict CSP isolation, embed a built standalon
 | `data-calc-each`         | `<template>`                        | Repeats template clones for each row in a sheet or filtered collection     |
 | `data-calc-rows`         | `<script type="application/json">`  | Supplies initial row data keyed by sheet name (`for="name"`)               |
 | `data-calc-diagnostics`  | Any element                         | Displays active workbook and binding errors as plain text                  |
+| `data-variable`          | `<input>`, `<select>`               | Marks an HTML control as a solvable `variable` inheriting `min`/`max`      |
+| `data-calc-solve`        | `<button>`                          | Triggers `wb.solve()` and syncs solved variable values back to controls    |
+| `data-calc-solve-status` | `<output>`, any element             | Displays solve status summary (e.g., `optimal (brent-min, 18 evals)`)      |
 
 ### Programmatic Options
 
-| Option / Method       | Type / Signature                            | Default         | Effect                                                  |
-| :-------------------- | :------------------------------------------ | :-------------- | :------------------------------------------------------ |
-| `LoadOptions.rows`    | `Record<string, Record<string, unknown>[]>` | `{}`            | Initial sheet rows                                      |
-| `LoadOptions.limits`  | `Partial<Limits>`                           | `100k / 1M`     | Caps `maxRows`, `gasPerEvaluation`, `maxCollectionSize` |
-| `MountOptions.locale` | `string`                                    | Browser default | `Intl` locale for currency/number/date formatting       |
-| `Mounted.update()`    | `() => void`                                | —               | Forces a DOM synchronization pass                       |
-| `Mounted.destroy()`   | `() => void`                                | —               | Removes listeners, unsubscribes, disposes workbook      |
+| Option / Method        | Type / Signature                                | Default         | Effect                                                  |
+| :--------------------- | :---------------------------------------------- | :-------------- | :------------------------------------------------------ |
+| `LoadOptions.rows`     | `Record<string, Record<string, unknown>[]>`     | `{}`            | Initial sheet rows                                      |
+| `LoadOptions.limits`   | `Partial<Limits>`                               | `100k / 1M`     | Caps `maxRows`, `gasPerEvaluation`, `maxCollectionSize` |
+| `MountOptions.locale`  | `string`                                        | Browser default | `Intl` locale for currency/number/date formatting       |
+| `Mounted.update()`     | `() => void`                                    | —               | Forces a DOM synchronization pass                       |
+| `Mounted.destroy()`    | `() => void`                                    | —               | Removes listeners, unsubscribes, disposes workbook      |
+| `wb.solve(opts?)`      | `(opts?: SolveOptions) => SolveResult`          | `apply: true`   | Runs deterministic optimization / CP / sequencing solve |
+| `wb.solveAsync(opts?)` | `(opts?: SolveOptions) => Promise<SolveResult>` | —               | Async solve with `AbortSignal`, progress & WASM backend |
+| `wb.goalSeek(...)`     | `(expr, target, varPath, opts?) => SolveResult` | —               | Ad-hoc 1D goal seek without modifying workbook source   |
+| `wb.solve(opts?)`     | `(opts?: SolveOptions) => SolveResult`      | `apply: true`   | Runs deterministic optimization / CP / sequencing solve |
+| `wb.solveAsync(opts?)`| `(opts?: SolveOptions) => Promise<SolveResult>` | —           | Async solve with `AbortSignal`, progress & WASM backend |
+| `wb.goalSeek(...)`    | `(expr, target, varPath, opts?) => SolveResult` | —           | Ad-hoc 1D goal seek without modifying workbook source   |
 
 ---
 

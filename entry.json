@@ -7,6 +7,7 @@
     "href": "https://calc.cognotik.com/",
     "readme": "COGNOTIK.md",
     "thumbnail": "logo.svg",
+    "model": "model.js",
     "author": "SimiaCryptus",
     "license": "Apache-2.0",
     "section": "tools",

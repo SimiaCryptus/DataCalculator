@@ -1,0 +1,9 @@
+{
+  "v": 1,
+  "provider": "elevenlabs",
+  "voice": "eVbXsk380msCd98VvvmQ",
+  "model": "eleven_v4",
+  "text": "Edit named inputs, sheets, and pure formulas on the left, while forms, tables, and dependency graphs stay in sync on the right.",
+  "durationMs": 8240,
+  "createdAt": "2026-12-18T17:17:42.061Z"
+}

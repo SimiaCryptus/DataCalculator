@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "slug": "01-overview",
+  "title": "DataCalculator Workbook Overview",
+  "projectName": "DataCalculator",
+  "generatedAt": "2026-12-18T17:18:12.524Z",
+  "stats": {
+    "sectionsTotal": 3,
+    "sectionsPassed": 2,
+    "sectionsFailed": 0,
+    "screenshots": 3
+  },
+  "video": {
+    "videoRelPath": "video.mp4",
+    "srtRelPath": "video.srt",
+    "vttRelPath": "video.vtt",
+    "ttsProvider": "elevenlabs",
+    "ttsVoice": "eVbXsk380msCd98VvvmQ",
+    "ttsModel": "eleven_v4",
+    "durationSec": 26.64,
+    "cueCount": 3
+  },
+  "timelineRelPath": "timeline.json",
+  "sections": [
+    {
+      "title": "DataCalculator Workbook Overview",
+      "status": "running",
+      "entries": []
+    },
+    {
+      "title": "Inspect Workbook & Live Preview",
+      "status": "passed",
+      "entries": [
+        {
+          "kind": "screenshot",
+          "text": "DataCalculator workbench and live preview",
+          "imageRelPath": "screenshots/01-01-workbench-preview.png",
+          "alt": "DataCalculator workbench and live preview"
+        }
+      ]
+    },
+    {
+      "title": "Explore Values & Dependency Graph",
+      "status": "passed",
+      "entries": [
+        {
+          "kind": "screenshot",
+          "text": "Computed workbook values view",
+          "imageRelPath": "screenshots/02-02-values-view.png",
+          "alt": "Computed workbook values view"
+        },
+        {
+          "kind": "screenshot",
+          "text": "Reactive dependency graph view",
+          "imageRelPath": "screenshots/03-03-dependency-graph.png",
+          "alt": "Reactive dependency graph view"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "v": 1,
+  "provider": "elevenlabs",
+  "voice": "eVbXsk380msCd98VvvmQ",
+  "model": "eleven_v4",
+  "text": "DataCalculator is a typed, relational, reactive workbook that runs 100% locally in your browser.",
+  "durationMs": 6800,
+  "createdAt": "2026-12-18T17:17:39.251Z"
+}

@@ -1,0 +1,202 @@
+{
+  "schemaVersion": 1,
+  "slug": "01-overview",
+  "title": "DataCalculator Workbook Overview",
+  "projectName": "DataCalculator",
+  "generatedAt": "2026-12-18T17:18:12.522Z",
+  "clockOriginEpochMs": 1797614264307,
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "video": {
+    "videoRelPath": "video.mp4",
+    "srtRelPath": "video.srt",
+    "vttRelPath": "video.vtt",
+    "durationMs": 26640,
+    "rawVideoDurationMs": 26120
+  },
+  "segments": {
+    "introSplash": null,
+    "gameplay": {
+      "startMs": 0,
+      "endMs": 26640,
+      "durationMs": 26640,
+      "label": "gameplay"
+    },
+    "outroSplash": null,
+    "sections": [
+      {
+        "title": "DataCalculator Workbook Overview",
+        "status": "running",
+        "startMs": 0,
+        "endMs": 0,
+        "durationMs": 0
+      },
+      {
+        "title": "Inspect Workbook & Live Preview",
+        "status": "passed",
+        "startMs": 735,
+        "endMs": 8171,
+        "durationMs": 7436
+      },
+      {
+        "title": "Explore Values & Dependency Graph",
+        "status": "passed",
+        "startMs": 8171,
+        "endMs": 24419,
+        "durationMs": 16248
+      }
+    ]
+  },
+  "events": [
+    {
+      "kind": "narration",
+      "label": "cue-1",
+      "startMs": 783,
+      "endMs": 7583,
+      "durationMs": 6800,
+      "data": {
+        "cueIndex": 1,
+        "text": "DataCalculator is a typed, relational, reactive workbook that runs 100% locally in your browser.",
+        "mode": "say",
+        "provider": "elevenlabs"
+      },
+      "id": 1
+    },
+    {
+      "kind": "screenshot",
+      "label": "01-workbench-preview",
+      "startMs": 8061,
+      "endMs": 8171,
+      "data": {
+        "slug": "01-workbench-preview",
+        "narrative": "DataCalculator workbench and live preview",
+        "imageRelPath": "screenshots/01-01-workbench-preview.png",
+        "index": 1
+      },
+      "id": 2,
+      "durationMs": 110
+    },
+    {
+      "kind": "narration",
+      "label": "cue-2",
+      "startMs": 8171,
+      "endMs": 16411,
+      "durationMs": 8240,
+      "data": {
+        "cueIndex": 2,
+        "text": "Edit named inputs, sheets, and pure formulas on the left, while forms, tables, and dependency graphs stay in sync on the right.",
+        "mode": "say",
+        "provider": "elevenlabs"
+      },
+      "id": 3
+    },
+    {
+      "kind": "click",
+      "label": "Values",
+      "startMs": 16876,
+      "endMs": 16996,
+      "point": {
+        "x": 732.5,
+        "y": 161,
+        "normX": 0.5087,
+        "normY": 0.161
+      },
+      "box": {
+        "x": 699.2,
+        "y": 143,
+        "width": 66.7,
+        "height": 36,
+        "normX": 0.4855,
+        "normY": 0.143,
+        "normWidth": 0.0463,
+        "normHeight": 0.036
+      },
+      "target": {
+        "tag": "button",
+        "role": "tab",
+        "text": "Values"
+      },
+      "data": {
+        "button": "left"
+      },
+      "id": 4,
+      "durationMs": 120
+    },
+    {
+      "kind": "screenshot",
+      "label": "02-values-view",
+      "startMs": 17003,
+      "endMs": 17122,
+      "data": {
+        "slug": "02-values-view",
+        "narrative": "Computed workbook values view",
+        "imageRelPath": "screenshots/02-02-values-view.png",
+        "index": 2
+      },
+      "id": 5,
+      "durationMs": 119
+    },
+    {
+      "kind": "click",
+      "label": "Graph",
+      "startMs": 17122,
+      "endMs": 17201,
+      "point": {
+        "x": 1048.2,
+        "y": 161,
+        "normX": 0.7279,
+        "normY": 0.161
+      },
+      "box": {
+        "x": 1016.4,
+        "y": 143,
+        "width": 63.7,
+        "height": 36,
+        "normX": 0.7058,
+        "normY": 0.143,
+        "normWidth": 0.0442,
+        "normHeight": 0.036
+      },
+      "target": {
+        "tag": "button",
+        "role": "tab",
+        "text": "Graph"
+      },
+      "data": {
+        "button": "left"
+      },
+      "id": 6,
+      "durationMs": 79
+    },
+    {
+      "kind": "narration",
+      "label": "cue-3",
+      "startMs": 17201,
+      "endMs": 23841,
+      "durationMs": 6640,
+      "data": {
+        "cueIndex": 3,
+        "text": "Inspect live computed values, constraint checks, and the full dependency graph from one unified model.",
+        "mode": "say",
+        "provider": "elevenlabs"
+      },
+      "id": 7
+    },
+    {
+      "kind": "screenshot",
+      "label": "03-dependency-graph",
+      "startMs": 24314,
+      "endMs": 24419,
+      "data": {
+        "slug": "03-dependency-graph",
+        "narrative": "Reactive dependency graph view",
+        "imageRelPath": "screenshots/03-03-dependency-graph.png",
+        "index": 3
+      },
+      "id": 8,
+      "durationMs": 105
+    }
+  ]
+}

@@ -50,5 +50,6 @@ aws s3 sync "$OUT/" "s3://$BUCKET/" \
   --cache-control "no-cache"
 
 aws cloudfront create-invalidation \
+  --no-cli-pager \
   --distribution-id "$DISTRIBUTION_ID" \
   --paths "/*"

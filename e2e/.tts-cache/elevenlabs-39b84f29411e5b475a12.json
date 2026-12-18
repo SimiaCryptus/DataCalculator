@@ -1,0 +1,9 @@
+{
+  "v": 1,
+  "provider": "elevenlabs",
+  "voice": "eVbXsk380msCd98VvvmQ",
+  "model": "eleven_v4",
+  "text": "Inspect live computed values, constraint checks, and the full dependency graph from one unified model.",
+  "durationMs": 6640,
+  "createdAt": "2026-12-18T17:17:44.056Z"
+}

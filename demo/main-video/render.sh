@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$DIR/../../../.." && pwd)"
+HF_CLI="$REPO_ROOT/.agents/skills/hyperframes/scripts/plugin-cli.mjs"
+
+cd "$DIR"
+if [[ -f build-composition.mjs ]]; then
+  node build-composition.mjs
+fi
+node "$HF_CLI" check --json
+OUT_PATH="$(node -e 'console.log(JSON.parse(require("fs").readFileSync("trailer.config.json","utf8")).outputPath || "../demo.mp4")')"
+node "$HF_CLI" render --output "$OUT_PATH"
+echo "[main-video] Rendered $OUT_PATH"

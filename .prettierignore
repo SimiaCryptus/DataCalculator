@@ -2,6 +2,10 @@ dist/
 site-dist/
 coverage/
 reports/
+e2e/
+demo/
+harness/themes.css
+harness/theme-manifest.js
 terraform/.terraform/
 **/fixtures/**
 **/__snapshots__/**

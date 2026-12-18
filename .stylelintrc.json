@@ -1,0 +1,19 @@
+{
+  "extends": ["stylelint-config-standard", "stylelint-prettier/recommended"],
+  "ignoreFiles": [
+    "dist/**",
+    "site-dist/**",
+    "coverage/**",
+    "node_modules/**",
+    "demo/**",
+    "e2e/**",
+    "harness/themes.css"
+  ],
+  "rules": {
+    "selector-class-pattern": null,
+    "custom-property-pattern": null,
+    "no-descending-specificity": null,
+    "color-function-notation": null,
+    "alpha-value-notation": null
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "projectName": "DataCalculator",
+  "tagline": "A typed, relational, reactive workbook — forms, tables, values, and dependency graphs from one model.",
+  "repoUrl": "calc.cognotik.com",
+  "outputPath": "../demo.mp4",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "theme": {
+    "canvas": "#0a0d14",
+    "surface": "#121720",
+    "brand": "#58a6ff",
+    "accent": "#c093f1",
+    "text": "#e2ebf6",
+    "textMuted": "#9199a4"
+  },
+  "intro": {
+    "durationSec": 3.4,
+    "eyebrow": "Cognotik Tools",
+    "title": "DataCalculator",
+    "subtitle": "Typed, relational, reactive workbooks with live forms, solver, checks, and zero-dependency CLI.",
+    "badges": ["Typed Formulas", "Relational Sheets", "Goal Solver", "Offline PWA"]
+  },
+  "outro": {
+    "durationSec": 3.8,
+    "cta": "Open in Browser",
+    "heading": "Try DataCalculator",
+    "subtitle": "100% client-side reactive workbook, TypeScript library, and standalone datacalc.mjs CLI — Apache-2.0.",
+    "url": "calc.cognotik.com"
+  },
+  "defaults": {
+    "trimMode": "gameplay",
+    "maxDurationSec": 14,
+    "playbackRate": 1.0,
+    "hasAudio": true,
+    "showChapterBanner": true,
+    "chapterBannerDurationSec": 3.0,
+    "showCallouts": true,
+    "maxCalloutsPerClip": 2
+  },
+  "clips": [
+    {
+      "slug": "01-overview",
+      "label": "Typed Reactive Workbook & Views",
+      "offsetSec": 0.5,
+      "maxDurationSec": 14.0
+    }
+  ]
+}

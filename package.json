@@ -1,7 +1,6 @@
 {
   "name": "datacalc",
   "version": "0.1.0-alpha.0",
-  "private": true,
   "type": "module",
   "description": "DataCalculator reference implementation (first slice)",
   "exports": {

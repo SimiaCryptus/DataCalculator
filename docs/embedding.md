@@ -121,9 +121,9 @@ For untrusted third-party pages or strict CSP isolation, embed a built standalon
 | `wb.solve(opts?)`      | `(opts?: SolveOptions) => SolveResult`          | `apply: true`   | Runs deterministic optimization / CP / sequencing solve |
 | `wb.solveAsync(opts?)` | `(opts?: SolveOptions) => Promise<SolveResult>` | —               | Async solve with `AbortSignal`, progress & WASM backend |
 | `wb.goalSeek(...)`     | `(expr, target, varPath, opts?) => SolveResult` | —               | Ad-hoc 1D goal seek without modifying workbook source   |
-| `wb.solve(opts?)`     | `(opts?: SolveOptions) => SolveResult`      | `apply: true`   | Runs deterministic optimization / CP / sequencing solve |
-| `wb.solveAsync(opts?)`| `(opts?: SolveOptions) => Promise<SolveResult>` | —           | Async solve with `AbortSignal`, progress & WASM backend |
-| `wb.goalSeek(...)`    | `(expr, target, varPath, opts?) => SolveResult` | —           | Ad-hoc 1D goal seek without modifying workbook source   |
+| `wb.solve(opts?)`      | `(opts?: SolveOptions) => SolveResult`          | `apply: true`   | Runs deterministic optimization / CP / sequencing solve |
+| `wb.solveAsync(opts?)` | `(opts?: SolveOptions) => Promise<SolveResult>` | —               | Async solve with `AbortSignal`, progress & WASM backend |
+| `wb.goalSeek(...)`     | `(expr, target, varPath, opts?) => SolveResult` | —               | Ad-hoc 1D goal seek without modifying workbook source   |
 
 ---
 

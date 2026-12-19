@@ -1,7 +1,7 @@
 # DataCalculator — Optimization & Solving Design
 
 _Status: Proposed Design (targets DataCalculator v0.2+)_
-_Builds on: [`idea.md`](../idea.md) §12, [`docs/model.md`](model.md), [`docs/format.md`](format.md)_
+_Builds on: `idea.md` §12, [`docs/model.md`](model.md), [`docs/format.md`](format.md)_
 
 ---
 
@@ -13,7 +13,7 @@ DataCalculator v0.1 is strictly directional:
 inputs + stored cells  ──▶  pure formulas (DAG)  ──▶  outputs + constraint checks
 ```
 
-As anticipated in [`idea.md` §12](../idea.md), many real-world spreadsheet and calculator questions run in the reverse direction:
+As anticipated in `idea.md` §12, many real-world spreadsheet and calculator questions run in the reverse direction:
 
 - **Goal seek (1D inverse):** _"What `principal` gives a \$2,500 monthly `payment`?"_
 - **Pricing / continuous optimization (NLP):** _"What `price` maximizes `profit`, given a nonlinear demand curve?"_
@@ -468,7 +468,7 @@ Before returning a `'optimal'` or `'feasible'` result:
 
 ### 5.3 Deterministic Resource Metering
 
-Consistent with [`plan.md` §2](../plan.md) and [`docs/model.md` §4](model.md), solver limits are measured in **deterministic counts**, never wall-clock time:
+Consistent with `plan.md` §2 and [`docs/model.md` §4](model.md), solver limits are measured in **deterministic counts**, never wall-clock time:
 
 ```ts
 export interface SolverLimits {

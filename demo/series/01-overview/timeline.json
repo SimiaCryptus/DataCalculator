@@ -72,7 +72,7 @@
       "data": {
         "slug": "01-workbench-preview",
         "narrative": "DataCalculator workbench and live preview",
-        "imageRelPath": "screenshots/01-01-workbench-preview.png",
+        "imageRelPath": "screenshots/01-01-workbench-preview.webp",
         "index": 1
       },
       "id": 2,
@@ -132,7 +132,7 @@
       "data": {
         "slug": "02-values-view",
         "narrative": "Computed workbook values view",
-        "imageRelPath": "screenshots/02-02-values-view.png",
+        "imageRelPath": "screenshots/02-02-values-view.webp",
         "index": 2
       },
       "id": 5,
@@ -192,7 +192,7 @@
       "data": {
         "slug": "03-dependency-graph",
         "narrative": "Reactive dependency graph view",
-        "imageRelPath": "screenshots/03-03-dependency-graph.png",
+        "imageRelPath": "screenshots/03-03-dependency-graph.webp",
         "index": 3
       },
       "id": 8,

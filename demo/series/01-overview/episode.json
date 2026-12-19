@@ -34,7 +34,7 @@
         {
           "kind": "screenshot",
           "text": "DataCalculator workbench and live preview",
-          "imageRelPath": "screenshots/01-01-workbench-preview.png",
+          "imageRelPath": "screenshots/01-01-workbench-preview.webp",
           "alt": "DataCalculator workbench and live preview"
         }
       ]
@@ -46,13 +46,13 @@
         {
           "kind": "screenshot",
           "text": "Computed workbook values view",
-          "imageRelPath": "screenshots/02-02-values-view.png",
+          "imageRelPath": "screenshots/02-02-values-view.webp",
           "alt": "Computed workbook values view"
         },
         {
           "kind": "screenshot",
           "text": "Reactive dependency graph view",
-          "imageRelPath": "screenshots/03-03-dependency-graph.png",
+          "imageRelPath": "screenshots/03-03-dependency-graph.webp",
           "alt": "Reactive dependency graph view"
         }
       ]

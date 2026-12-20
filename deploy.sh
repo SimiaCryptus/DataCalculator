@@ -3,18 +3,43 @@
 # Never upload the source tree: browsers cannot execute .ts files, and S3 would
 # serve them with a bogus MIME type (e.g. text/vnd.trolltech.linguist).
 set -euo pipefail
-cd "$(dirname "$0")"
+
+export AWS_PAGER=""
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$ROOT_DIR"
+
+DRY_RUN=0
+for arg in "$@"; do
+  case "$arg" in
+    --no-recurse) ;; # leaf repo; accepted for uniform invocation
+    --dry-run) DRY_RUN=1 ;;
+    -h|--help)
+      echo "Usage: ./deploy.sh [--no-recurse] [--dry-run]"
+      exit 0
+      ;;
+    *)
+      echo "Unknown argument: $arg" >&2
+      exit 2
+      ;;
+  esac
+done
 
 BUCKET="${BUCKET:-calc.cognotik.com}"
 DISTRIBUTION_ID="${DISTRIBUTION_ID:-E1SORAMD2NOJ2F}"
 OUT="site-dist"
 
 npm install
+./fixup.sh --no-recurse
 npm run build:site
 
 if ! ls "$OUT"/index.html >/dev/null 2>&1; then
   echo "Build did not produce $OUT/index.html" >&2
   exit 1
+fi
+
+if [[ "$DRY_RUN" -eq 1 ]]; then
+  echo "[dry-run] Would sync $OUT/ to s3://$BUCKET/ and invalidate CloudFront $DISTRIBUTION_ID"
+  exit 0
 fi
 
 # Hashed assets (JS, CSS): cache forever. --delete also removes stale files from

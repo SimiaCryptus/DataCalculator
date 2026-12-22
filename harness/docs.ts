@@ -71,7 +71,7 @@ function copyText(text: string, label: string): void {
 function resolveDocHref(href: string): string {
   const m = /^(?:\.\/)?([a-z0-9-]+)\.md(#.*)?$/i.exec(href);
   if (m && DOC_IDS.has(m[1]!.toLowerCase())) {
-    return `./docs.html?doc=${m[1]!.toLowerCase()}${m[2] ?? ''}`;
+    return `/docs/${m[1]!.toLowerCase()}/${m[2] ?? ''}`;
   }
   return href;
 }
@@ -192,7 +192,7 @@ function renderDocMarkdown(md: string): DocumentFragment {
     }
 
     // Headings
-    const hMatch = /^(#{1,4})\s+(.+)$/.exec(trimmed);
+    const hMatch = /^(#{1,6})\s+(.+)$/.exec(trimmed);
     if (hMatch) {
       const level = hMatch[1]!.length;
       const heading = document.createElement(`h${level}`);
@@ -280,8 +280,9 @@ function renderDocMarkdown(md: string): DocumentFragment {
       continue;
     }
 
-    // Paragraph
-    const para: string[] = [];
+    // Paragraph (always consume at least the current line so malformed markers cannot infinite-loop)
+    const para: string[] = [trimmed];
+    i += 1;
     while (
       i < lines.length &&
       lines[i]!.trim() !== '' &&
@@ -335,8 +336,9 @@ if (copyMdBtn) {
 }
 
 async function loadDoc(): Promise<void> {
+  const pathMatch = /^\/docs\/([^/]+)\/?$/.exec(location.pathname);
   const params = new URLSearchParams(location.search);
-  const requested = (params.get('doc') ?? 'onboarding').toLowerCase();
+  const requested = ((pathMatch?.[1]) ?? params.get('doc') ?? 'onboarding').toLowerCase();
   const entry = DOCS_CATALOG.find((d) => d.id === requested) ?? DOCS_CATALOG[0]!;
 
   const nav = document.getElementById('docs-nav');
@@ -349,7 +351,7 @@ async function loadDoc(): Promise<void> {
     for (const item of DOCS_CATALOG) {
       const a = document.createElement('a');
       a.className = `docs-nav-link ${item.id === entry.id ? 'active' : ''}`.trim();
-      a.href = `./docs.html?doc=${item.id}`;
+      a.href = `/docs/${item.id}/`;
       const titleSpan = document.createElement('span');
       titleSpan.textContent = item.title;
       const subSpan = document.createElement('small');

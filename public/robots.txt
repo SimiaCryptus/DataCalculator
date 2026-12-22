@@ -1,0 +1,3 @@
+# robots.txt for Data Calculator (https://calc.cognotik.com)
+User-agent: *
+Allow: /

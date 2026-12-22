@@ -338,7 +338,7 @@ if (copyMdBtn) {
 async function loadDoc(): Promise<void> {
   const pathMatch = /^\/docs\/([^/]+)\/?$/.exec(location.pathname);
   const params = new URLSearchParams(location.search);
-  const requested = ((pathMatch?.[1]) ?? params.get('doc') ?? 'onboarding').toLowerCase();
+  const requested = (pathMatch?.[1] ?? params.get('doc') ?? 'onboarding').toLowerCase();
   const entry = DOCS_CATALOG.find((d) => d.id === requested) ?? DOCS_CATALOG[0]!;
 
   const nav = document.getElementById('docs-nav');

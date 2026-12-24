@@ -23,6 +23,7 @@ import {
   type Workbook,
 } from '../src';
 import { EXAMPLES, FEATURES, PERSONAS, type Doc, type Example } from './examples';
+import { initLayout } from './layout';
 
 const log = createLogger('harness');
 installGlobalErrorHandlers('harness');
@@ -172,7 +173,7 @@ class Editor {
   private errLines = new Set<number>();
   private escaped = false;
 
-  constructor(label: string, onChange: () => void) {
+  constructor(id: EditorId, label: string, onChange: () => void) {
     this.gutter = h('pre', { class: 'gutter', 'aria-hidden': 'true' });
     this.ta = h('textarea', {
       spellcheck: 'false',
@@ -181,7 +182,17 @@ class Editor {
       wrap: 'off',
       'aria-label': label,
     });
-    this.root = h('div', { class: 'editor' }, this.gutter, this.ta);
+    this.root = h(
+      'div',
+      {
+        class: 'editor',
+        role: 'tabpanel',
+        id: `editor-${id}`,
+        'aria-labelledby': `tab-editor-${id}`,
+      },
+      this.gutter,
+      this.ta,
+    );
     this.ta.addEventListener('input', () => {
       this.paint();
       onChange();
@@ -258,10 +269,16 @@ function tabs(list: HTMLElement, onSelect: (id: string) => void): (id: string) =
       select(b.dataset.tab ?? '');
     });
     b.addEventListener('keydown', (e) => {
-      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      let nextIdx = -1;
+      if (e.key === 'ArrowRight') nextIdx = (i + 1) % buttons.length;
+      else if (e.key === 'ArrowLeft') nextIdx = (i + buttons.length - 1) % buttons.length;
+      else if (e.key === 'Home') nextIdx = 0;
+      else if (e.key === 'End') nextIdx = buttons.length - 1;
+      else return;
       e.preventDefault();
-      const next = buttons[(i + (e.key === 'ArrowRight' ? 1 : buttons.length - 1)) % buttons.length]!;
+      const next = buttons[nextIdx]!;
       next.focus();
+      next.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       select(next.dataset.tab ?? '');
     });
   });
@@ -332,13 +349,13 @@ let exampleId = EXAMPLES[0]!.id;
 let watches: string[] = [];
 
 const editors: Record<EditorId, Editor> = {
-  source: new Editor('Workbook source', () => {
+  source: new Editor('source', 'Workbook source', () => {
     schedule();
   }),
-  rows: new Editor('Rows as JSON', () => {
+  rows: new Editor('rows', 'Rows as JSON', () => {
     schedule();
   }),
-  checks: new Editor('Checks, one boolean formula per line', () => {
+  checks: new Editor('checks', 'Checks, one boolean formula per line', () => {
     window.clearTimeout(checkTimer);
     checkTimer = window.setTimeout(() => {
       save();
@@ -350,7 +367,12 @@ byId('editors').append(...Object.values(editors).map((e) => e.root));
 
 const panels = {} as Record<PanelId, HTMLDivElement>;
 for (const id of PANELS) {
-  const p = h('div', { class: `panel panel-${id}`, role: 'tabpanel', id: `panel-${id}` });
+  const p = h('div', {
+    class: `panel panel-${id}`,
+    role: 'tabpanel',
+    id: `panel-${id}`,
+    'aria-labelledby': `tab-panel-${id}`,
+  });
   p.hidden = true;
   panels[id] = p;
 }
@@ -1276,6 +1298,20 @@ document.addEventListener('keydown', (e) => {
 
 function start(): void {
   registerServiceWorker();
+  initLayout({
+    layout: byId('workspace'),
+    editorPane: byId('editor-pane'),
+    outputPane: byId('output-pane'),
+    splitter: byId('pane-splitter'),
+    editorCollapseBtn: byId('editor-collapse', HTMLButtonElement),
+    editorMaximizeBtn: byId('editor-maximize', HTMLButtonElement),
+    outputCollapseBtn: byId('output-collapse', HTMLButtonElement),
+    outputMaximizeBtn: byId('output-maximize', HTMLButtonElement),
+    resetButton: byId('reset-layout', HTMLButtonElement),
+    onReset: () => {
+      toast('Layout reset');
+    },
+  });
   buildConsole();
   selectEditor('source');
   selectPanel('preview');

@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#0a0d14" />
     <title>DataCalculator — Reactive Browser Data &amp; Solver Workbench</title>
     <meta
@@ -69,6 +69,9 @@
           <select id="example"></select>
         </label>
         <button id="reset" type="button" class="btn">Reset</button>
+        <button id="reset-layout" type="button" class="btn" title="Reset pane split and visibility">
+          Reset layout
+        </button>
         <button id="share" type="button" class="btn">Copy link</button>
         <a class="btn" href="/docs/" title="Agent onboarding, language &amp; CLI documentation">Docs</a>
         <a
@@ -95,30 +98,126 @@
 
     <p id="blurb" class="blurb"></p>
 
-    <main class="layout">
-      <section class="pane editor-pane" aria-label="Workbook">
-        <div class="tabs" role="tablist" id="editor-tabs" aria-label="Editor">
-          <button role="tab" data-tab="source">Source</button>
-          <button role="tab" data-tab="rows">Rows <small>JSON</small></button>
-          <button role="tab" data-tab="checks">Checks</button>
+    <main class="layout" id="workspace" aria-label="Workspace">
+      <section class="pane editor-pane" id="editor-pane" data-pane="editor" aria-label="Workbook">
+        <header class="pane-head">
+          <div class="tabs" role="tablist" id="editor-tabs" aria-label="Editor">
+            <button type="button" role="tab" id="tab-editor-source" data-tab="source" aria-controls="editor-source">
+              Source
+            </button>
+            <button type="button" role="tab" id="tab-editor-rows" data-tab="rows" aria-controls="editor-rows">
+              Rows <small>JSON</small>
+            </button>
+            <button type="button" role="tab" id="tab-editor-checks" data-tab="checks" aria-controls="editor-checks">
+              Checks
+            </button>
+          </div>
+          <span class="pane-rail-label" aria-hidden="true">Workbook</span>
+          <div class="pane-tools">
+            <button
+              type="button"
+              class="pane-btn"
+              id="editor-collapse"
+              aria-label="Collapse Workbook pane"
+              aria-controls="editor-pane-body"
+              aria-expanded="true"
+              title="Collapse Workbook pane"
+            >
+              ◂
+            </button>
+            <button
+              type="button"
+              class="pane-btn"
+              id="editor-maximize"
+              aria-label="Maximize Workbook pane"
+              aria-pressed="false"
+              title="Maximize Workbook pane"
+            >
+              ⤢
+            </button>
+          </div>
+        </header>
+        <div class="pane-body" id="editor-pane-body">
+          <div class="editors" id="editors"></div>
+          <div class="statusbar" id="status"></div>
+          <div class="diagnostics" id="diagnostics" aria-live="polite"></div>
         </div>
-        <div class="editors" id="editors"></div>
-        <div class="statusbar" id="status"></div>
-        <div class="diagnostics" id="diagnostics" aria-live="polite"></div>
       </section>
 
-      <section class="pane output-pane" aria-label="Output">
-        <div class="tabs" role="tablist" id="panel-tabs" aria-label="Output">
-          <button role="tab" data-tab="preview">Preview</button>
-          <button role="tab" data-tab="values">Values</button>
-          <button role="tab" data-tab="solver">Solver</button>
-          <button role="tab" data-tab="checks">Checks <span class="badge" id="badge-checks"></span></button>
-          <button role="tab" data-tab="console">Console</button>
-          <button role="tab" data-tab="graph">Graph</button>
-          <button role="tab" data-tab="changes">Changes <span class="badge" id="badge-changes"></span></button>
-          <button role="tab" data-tab="canonical">Canonical</button>
+      <div
+        class="splitter"
+        id="pane-splitter"
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Resize editor and output panes"
+        aria-valuemin="20"
+        aria-valuemax="80"
+        aria-valuenow="42"
+        tabindex="0"
+      ></div>
+
+      <section class="pane output-pane" id="output-pane" data-pane="output" aria-label="Output">
+        <header class="pane-head">
+          <div class="tabs" role="tablist" id="panel-tabs" aria-label="Output">
+            <button type="button" role="tab" id="tab-panel-preview" data-tab="preview" aria-controls="panel-preview">
+              Preview
+            </button>
+            <button type="button" role="tab" id="tab-panel-values" data-tab="values" aria-controls="panel-values">
+              Values
+            </button>
+            <button type="button" role="tab" id="tab-panel-solver" data-tab="solver" aria-controls="panel-solver">
+              Solver
+            </button>
+            <button type="button" role="tab" id="tab-panel-checks" data-tab="checks" aria-controls="panel-checks">
+              Checks <span class="badge" id="badge-checks"></span>
+            </button>
+            <button type="button" role="tab" id="tab-panel-console" data-tab="console" aria-controls="panel-console">
+              Console
+            </button>
+            <button type="button" role="tab" id="tab-panel-graph" data-tab="graph" aria-controls="panel-graph">
+              Graph
+            </button>
+            <button type="button" role="tab" id="tab-panel-changes" data-tab="changes" aria-controls="panel-changes">
+              Changes <span class="badge" id="badge-changes"></span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-panel-canonical"
+              data-tab="canonical"
+              aria-controls="panel-canonical"
+            >
+              Canonical
+            </button>
+          </div>
+          <span class="pane-rail-label" aria-hidden="true">Output</span>
+          <div class="pane-tools">
+            <button
+              type="button"
+              class="pane-btn"
+              id="output-collapse"
+              aria-label="Collapse Output pane"
+              aria-controls="output-pane-body"
+              aria-expanded="true"
+              title="Collapse Output pane"
+            >
+              ▸
+            </button>
+            <button
+              type="button"
+              class="pane-btn"
+              id="output-maximize"
+              aria-label="Maximize Output pane"
+              aria-pressed="false"
+              title="Maximize Output pane"
+            >
+              ⤢
+            </button>
+          </div>
+        </header>
+        <div class="pane-body" id="output-pane-body">
+          <div class="panels" id="panels"></div>
         </div>
-        <div class="panels" id="panels"></div>
       </section>
     </main>
 

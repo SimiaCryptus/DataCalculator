@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" data-composition-variables='[{"id":"bgCanvas","type":"color","label":"Canvas","default":"#0a0d14"},{"id":"bgSurface","type":"color","label":"Surface","default":"#121720"},{"id":"brandColor","type":"color","label":"Brand","default":"#58a6ff"},{"id":"accentColor","type":"color","label":"Accent","default":"#c093f1"},{"id":"textColor","type":"color","label":"Text","default":"#e2ebf6"},{"id":"textMuted","type":"color","label":"Muted","default":"#9199a4"}]'>
+<head>
+  <meta charset="utf-8" />
+  <title>DataCalculator — Main Demo Video</title>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bgCanvas, #0e0a14); overflow: hidden; }
+    #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+    .backdrop { position: absolute; inset: 0; background: var(--bgCanvas, #0e0a14); z-index: 0; }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="main" data-start="0" data-duration="21.2" data-width="1920" data-height="1080">
+    <div class="backdrop"></div>
+    <div id="intro" class="clip" data-composition-id="intro" data-composition-src="compositions/intro.html" data-variable-values="{&quot;durationSec&quot;:3.4,&quot;eyebrow&quot;:&quot;Cognotik Tools&quot;,&quot;title&quot;:&quot;DataCalculator&quot;,&quot;subtitle&quot;:&quot;Typed, relational, reactive workbooks with live forms, solver, checks, and zero-dependency CLI.&quot;,&quot;badges&quot;:[&quot;Typed Formulas&quot;,&quot;Relational Sheets&quot;,&quot;Goal Solver&quot;,&quot;Offline PWA&quot;]}" data-start="0" data-duration="3.4" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="position:absolute;inset:0;z-index:20;"></div>
+      <video id="clip-1" class="clip" src="assets/clips/01-overview.mp4" data-start="3.4" data-duration="14" data-media-start="0.5" data-playback-rate="1" data-track-index="1" playsinline data-has-audio="true" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain;z-index:10;"></video>
+      <div id="banner-1" class="clip" data-composition-id="banner-1" data-composition-src="compositions/generated/banner-1.html" data-variable-values="{&quot;eyebrow&quot;:&quot;01 · DataCalculator&quot;,&quot;title&quot;:&quot;Typed Reactive Workbook &amp; Views&quot;}" data-start="3.55" data-duration="3" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080" style="position:absolute;inset:0;z-index:30;"></div>
+
+    <div id="outro" class="clip" data-composition-id="outro" data-composition-src="compositions/outro.html" data-variable-values="{&quot;durationSec&quot;:3.8,&quot;cta&quot;:&quot;Open in Browser&quot;,&quot;heading&quot;:&quot;Try DataCalculator&quot;,&quot;subtitle&quot;:&quot;100% client-side reactive workbook, TypeScript library, and standalone datacalc.mjs CLI — Apache-2.0.&quot;,&quot;url&quot;:&quot;calc.cognotik.com&quot;}" data-start="17.4" data-duration="3.8" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="position:absolute;inset:0;z-index:80;"></div>
+  </div>
+  <script>
+    window.__timelines = window.__timelines || {};
+    window.__timelines["main"] = gsap.timeline({ paused: true });
+  </script>
+</body>
+</html>

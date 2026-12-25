@@ -3,8 +3,8 @@
   "slug": "01-overview",
   "title": "DataCalculator Workbook Overview",
   "projectName": "DataCalculator",
-  "generatedAt": "2026-12-18T17:18:12.522Z",
-  "clockOriginEpochMs": 1797614264307,
+  "generatedAt": "2026-12-25T04:01:22.688Z",
+  "clockOriginEpochMs": 1798171252930,
   "viewport": {
     "width": 1440,
     "height": 1000
@@ -13,15 +13,15 @@
     "videoRelPath": "video.mp4",
     "srtRelPath": "video.srt",
     "vttRelPath": "video.vtt",
-    "durationMs": 26640,
-    "rawVideoDurationMs": 26120
+    "durationMs": 27480,
+    "rawVideoDurationMs": 26960
   },
   "segments": {
     "introSplash": null,
     "gameplay": {
       "startMs": 0,
-      "endMs": 26640,
-      "durationMs": 26640,
+      "endMs": 27480,
+      "durationMs": 27480,
       "label": "gameplay"
     },
     "outroSplash": null,
@@ -36,16 +36,16 @@
       {
         "title": "Inspect Workbook & Live Preview",
         "status": "passed",
-        "startMs": 735,
-        "endMs": 8171,
-        "durationMs": 7436
+        "startMs": 701,
+        "endMs": 8539,
+        "durationMs": 7838
       },
       {
         "title": "Explore Values & Dependency Graph",
         "status": "passed",
-        "startMs": 8171,
-        "endMs": 24419,
-        "durationMs": 16248
+        "startMs": 8539,
+        "endMs": 25560,
+        "durationMs": 17021
       }
     ]
   },
@@ -53,8 +53,8 @@
     {
       "kind": "narration",
       "label": "cue-1",
-      "startMs": 783,
-      "endMs": 7583,
+      "startMs": 752,
+      "endMs": 7552,
       "durationMs": 6800,
       "data": {
         "cueIndex": 1,
@@ -67,8 +67,8 @@
     {
       "kind": "screenshot",
       "label": "01-workbench-preview",
-      "startMs": 8061,
-      "endMs": 8171,
+      "startMs": 8036,
+      "endMs": 8539,
       "data": {
         "slug": "01-workbench-preview",
         "narrative": "DataCalculator workbench and live preview",
@@ -76,13 +76,13 @@
         "index": 1
       },
       "id": 2,
-      "durationMs": 110
+      "durationMs": 503
     },
     {
       "kind": "narration",
       "label": "cue-2",
-      "startMs": 8171,
-      "endMs": 16411,
+      "startMs": 8539,
+      "endMs": 16779,
       "durationMs": 8240,
       "data": {
         "cueIndex": 2,
@@ -94,27 +94,28 @@
     },
     {
       "kind": "click",
-      "label": "Values",
-      "startMs": 16876,
-      "endMs": 16996,
+      "label": "tab-panel-values",
+      "startMs": 17243,
+      "endMs": 17320,
       "point": {
-        "x": 732.5,
-        "y": 161,
-        "normX": 0.5087,
-        "normY": 0.161
+        "x": 730.5,
+        "y": 157,
+        "normX": 0.5073,
+        "normY": 0.157
       },
       "box": {
-        "x": 699.2,
-        "y": 143,
+        "x": 697.2,
+        "y": 139,
         "width": 66.7,
         "height": 36,
-        "normX": 0.4855,
-        "normY": 0.143,
+        "normX": 0.4841,
+        "normY": 0.139,
         "normWidth": 0.0463,
         "normHeight": 0.036
       },
       "target": {
         "tag": "button",
+        "id": "tab-panel-values",
         "role": "tab",
         "text": "Values"
       },
@@ -122,13 +123,13 @@
         "button": "left"
       },
       "id": 4,
-      "durationMs": 120
+      "durationMs": 77
     },
     {
       "kind": "screenshot",
       "label": "02-values-view",
-      "startMs": 17003,
-      "endMs": 17122,
+      "startMs": 17328,
+      "endMs": 17894,
       "data": {
         "slug": "02-values-view",
         "narrative": "Computed workbook values view",
@@ -136,31 +137,32 @@
         "index": 2
       },
       "id": 5,
-      "durationMs": 119
+      "durationMs": 566
     },
     {
       "kind": "click",
-      "label": "Graph",
-      "startMs": 17122,
-      "endMs": 17201,
+      "label": "tab-panel-graph",
+      "startMs": 17894,
+      "endMs": 17970,
       "point": {
-        "x": 1048.2,
-        "y": 161,
-        "normX": 0.7279,
-        "normY": 0.161
+        "x": 1046.2,
+        "y": 157,
+        "normX": 0.7265,
+        "normY": 0.157
       },
       "box": {
-        "x": 1016.4,
-        "y": 143,
+        "x": 1014.4,
+        "y": 139,
         "width": 63.7,
         "height": 36,
-        "normX": 0.7058,
-        "normY": 0.143,
+        "normX": 0.7044,
+        "normY": 0.139,
         "normWidth": 0.0442,
         "normHeight": 0.036
       },
       "target": {
         "tag": "button",
+        "id": "tab-panel-graph",
         "role": "tab",
         "text": "Graph"
       },
@@ -168,13 +170,13 @@
         "button": "left"
       },
       "id": 6,
-      "durationMs": 79
+      "durationMs": 76
     },
     {
       "kind": "narration",
       "label": "cue-3",
-      "startMs": 17201,
-      "endMs": 23841,
+      "startMs": 17970,
+      "endMs": 24610,
       "durationMs": 6640,
       "data": {
         "cueIndex": 3,
@@ -187,8 +189,8 @@
     {
       "kind": "screenshot",
       "label": "03-dependency-graph",
-      "startMs": 24314,
-      "endMs": 24419,
+      "startMs": 25081,
+      "endMs": 25559,
       "data": {
         "slug": "03-dependency-graph",
         "narrative": "Reactive dependency graph view",
@@ -196,7 +198,7 @@
         "index": 3
       },
       "id": 8,
-      "durationMs": 105
+      "durationMs": 478
     }
   ]
 }

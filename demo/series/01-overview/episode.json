@@ -3,7 +3,7 @@
   "slug": "01-overview",
   "title": "DataCalculator Workbook Overview",
   "projectName": "DataCalculator",
-  "generatedAt": "2026-12-18T17:18:12.524Z",
+  "generatedAt": "2026-12-25T04:01:22.690Z",
   "stats": {
     "sectionsTotal": 3,
     "sectionsPassed": 2,
@@ -17,7 +17,7 @@
     "ttsProvider": "elevenlabs",
     "ttsVoice": "eVbXsk380msCd98VvvmQ",
     "ttsModel": "eleven_v4",
-    "durationSec": 26.64,
+    "durationSec": 27.48,
     "cueCount": 3
   },
   "timelineRelPath": "timeline.json",

@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "historyId": "640f4a18-a24e-4a19-85f2-4b97c5607900",
+  "currentRevision": null,
+  "pendingChanges": false,
+  "files": {
+    "assets/clips/01-overview.mp4": {
+      "hash": "3ab0a933d99e3b15bcadb224c6b1df361b6660fa18ad3857b8fdcc6a09a4f086",
+      "content": "/home/andrew/.cache/hyperframes/history/640f4a18-a24e-4a19-85f2-4b97c5607900/blobs/3a/3ab0a933d99e3b15bcadb224c6b1df361b6660fa18ad3857b8fdcc6a09a4f086"
+    },
+    "build-composition.mjs": {
+      "hash": "3f8a2f88428027b1dc4182e6e5a658986048f06a882b4aa4527359f62d8e2569",
+      "content": "/home/andrew/.cache/hyperframes/history/640f4a18-a24e-4a19-85f2-4b97c5607900/blobs/3f/3f8a2f88428027b1dc4182e6e5a658986048f06a882b4aa4527359f62d8e2569"
+    },
+    "compositions/chapter-banner.html": {
+      "hash": "a83fe29fb5acd5f16b84ad37f2dc4976b99234fa4f9c096c632279422bcf9a47",
+      "content": "/home/andrew/.cache/hyperframes/history/640f4a18-a24e-4a19-85f2-4b97c5607900/blobs/a8/a83fe29fb5acd5f16b84ad37f2dc4976b99234fa4f9c096c632279422bcf9a47"
+    },
+    "compositions/fx-overlay.html": {
+      "hash": "9f58153dc913f035b0d4134895a9a173fb0628d1bf8d281101c5fe978a78a78a",
+      "content": "/home/andrew/.cache/hyperframes/history/640f4a18-a24e-4a19-85f2-4b97c5607900/blobs/9f/9f58153dc913f035b0d4134895a9a173fb0628d1bf8d281101c5fe978a78a78a"
+    },
+    "compositions/generated/banner-1.html": {
+      "hash": "3b69915e2e03aff3a0f17a9efbc0acda5b4ba934af798f917d4a7edd61c37a2b",
+      "content": "/home/andrew/.cache/hyperframes/history/640f4a18-a24e-4a19-85f2-4b97c5607900/blobs/3b/3b69915e2e03aff3a0f17a9efbc0acda5b4ba934af798f917d4a7edd61c37a2b"
+    },
+    "compositions/intro.html": {
+      "hash": "0faf2a59a67de4a73029e35816f563116d52a33a872dddb8f2d27d00e72440cf",
+      "content": "/home/andrew/.cache/hyperframes/history/640f4a18-a24e-4a19-85f2-4b97c5607900/blobs/0f/0faf2a59a67de4a73029e35816f563116d52a33a872dddb8f2d27d00e72440cf"
+    },
+    "compositions/outro.html": {
+      "hash": "99555e20558db110325db43491b66d8d65c2259c4d3cd7f6302e9fd3c7ac6d8d",
+      "content": "/home/andrew/.cache/hyperframes/history/640f4a18-a24e-4a19-85f2-4b97c5607900/blobs/99/99555e20558db110325db43491b66d8d65c2259c4d3cd7f6302e9fd3c7ac6d8d"
+    },
+    "index.html": {
+      "hash": "9ef0c11c4bb35469b33d775f1c728c84016acf290e5db6f731b5b69052707e2c",
+      "content": "/home/andrew/.cache/hyperframes/history/640f4a18-a24e-4a19-85f2-4b97c5607900/blobs/9e/9ef0c11c4bb35469b33d775f1c728c84016acf290e5db6f731b5b69052707e2c"
+    },
+    "render.sh": {
+      "hash": "93ed67de21b9eb6a9635091af3161f420cacbaae9edeb99b799d3cfbc36baaeb",
+      "content": "/home/andrew/.cache/hyperframes/history/640f4a18-a24e-4a19-85f2-4b97c5607900/blobs/93/93ed67de21b9eb6a9635091af3161f420cacbaae9edeb99b799d3cfbc36baaeb"
+    },
+    "trailer.config.json": {
+      "hash": "c7f0df2a91794a5734806325a6c9bca7c37cc067e777c1259ff0f2e086dfc223",
+      "content": "/home/andrew/.cache/hyperframes/history/640f4a18-a24e-4a19-85f2-4b97c5607900/blobs/c7/c7f0df2a91794a5734806325a6c9bca7c37cc067e777c1259ff0f2e086dfc223"
+    }
+  },
+  "revisions": {},
+  "checks": {
+    "latest": {
+      "revision": null,
+      "id": "66038ac0-e3ec-42ad-a9e2-432120b9a2f1"
+    },
+    "revisions": {},
+    "unversioned": [
+      {
+        "id": "66038ac0-e3ec-42ad-a9e2-432120b9a2f1",
+        "scope": "project",
+        "report": "/home/andrew/code/cognotik-sites/Tools/tools/DataCalculator/demo/main-video/.hyperframes/artifacts/checks/66038ac0-e3ec-42ad-a9e2-432120b9a2f1.json",
+        "metadata": {
+          "ok": true,
+          "browserSkipped": false,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 45000,
+            "cache": true,
+            "contrast": true,
+            "craft": true,
+            "strict": false,
+            "snapshots": false,
+            "safeZones": [
+              "tiktok",
+              "reels",
+              "shorts"
+            ],
+            "browserGpuMode": "auto",
+            "includeUnmounted": false
+          }
+        },
+        "createdAt": 1798199409288,
+        "contentHash": "49ea26335e7f662512fff5636d9566ef5ede4ae85b68b69eef42279ad706f2af",
+        "revision": null,
+        "inputFingerprint": "8fd216928604b88e7f71e86f1ffc065ef07e8df5c784d0b2253a51c07a1ee0db",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "61026404-fba2-454b-a93d-466a268d7c65",
+      "completedAt": 1798209167309,
+      "output": "/home/andrew/code/cognotik-sites/Tools/tools/DataCalculator/demo/demo.mp4",
+      "status": "completed",
+      "revision": null
+    },
+    "retainedRevisions": []
+  },
+  "pendingArtifactCleanup": []
+}

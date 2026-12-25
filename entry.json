@@ -6,6 +6,7 @@
     "category": "tool",
     "href": "https://calc.cognotik.com/",
     "readme": "COGNOTIK.md",
+    "video": "demo/demo.mp4",
     "thumbnail": "logo.svg",
     "model": "model.js",
     "author": "SimiaCryptus",

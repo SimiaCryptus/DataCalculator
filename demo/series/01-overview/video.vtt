@@ -1,14 +1,14 @@
 WEBVTT
 
 1
-00:00:00.783 --> 00:00:07.583
+00:00:00.752 --> 00:00:07.552
 DataCalculator is a typed, relational, reactive workbook that runs 100% locally in your browser.
 
 2
-00:00:08.171 --> 00:00:16.411
+00:00:08.539 --> 00:00:16.779
 Edit named inputs, sheets, and pure formulas on the left, while forms, tables, and dependency graphs stay in sync on the right.
 
 3
-00:00:17.201 --> 00:00:23.841
+00:00:17.970 --> 00:00:24.610
 Inspect live computed values, constraint checks, and the full dependency graph from one unified model.
 

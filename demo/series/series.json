@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "projectName": "DataCalculator",
-  "generatedAt": "2026-12-18T17:18:12.700Z",
+  "generatedAt": "2026-12-25T04:01:22.857Z",
   "episodes": [
     {
       "slug": "01-overview",
       "title": "DataCalculator Workbook Overview",
-      "duration": "26.6s",
-      "durationSec": 26.64,
+      "duration": "27.5s",
+      "durationSec": 27.48,
       "provider": "elevenlabs",
       "cueCount": 3,
       "hasVideo": true,

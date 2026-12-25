@@ -1,0 +1,50 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      font-family: Inter, sans-serif;
+    }
+    .fx-ring {
+      position: absolute;
+      width: 68px;
+      height: 68px;
+      margin-left: -34px;
+      margin-top: -34px;
+      border-radius: 999px;
+      border: 4px solid var(--brandColor, #ff4f6d);
+      background: color-mix(in oklch, var(--brandColor, #ff4f6d) 20%, transparent);
+    }
+    .fx-dot {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      margin-left: -7px;
+      margin-top: -7px;
+      border-radius: 999px;
+      background: var(--brandColor, #ff4f6d);
+    }
+  </style>
+  <div id="root" data-composition-id="fx-overlay" data-width="1920" data-height="1080">
+    <div class="fx-ring" data-layout-ignore style="left: __FX_X__px; top: __FX_Y__px"></div>
+    <div class="fx-dot" data-layout-ignore style="left: __FX_X__px; top: __FX_Y__px"></div>
+  </div>
+  <script>
+    const ring = document.querySelector('[data-composition-id="fx-overlay"] .fx-ring');
+    const dot = document.querySelector('[data-composition-id="fx-overlay"] .fx-dot');
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(
+      ring,
+      { opacity: 0.95, scale: 0.42 },
+      { opacity: 0, scale: 2.15, duration: 0.68, ease: 'power2.out' },
+      0.02
+    ).fromTo(
+      dot,
+      { opacity: 0.95, scale: 1 },
+      { opacity: 0, scale: 0.3, duration: 0.45, ease: 'power2.out' },
+      0.02
+    );
+    window.__timelines['fx-overlay'] = tl;
+  </script>
+</template>

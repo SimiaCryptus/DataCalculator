@@ -1,0 +1,17 @@
+# Data Calculator
+
+> A typed, relational, reactive workbook. Named inputs, typed sheets, and pure formulas recalculate live, and forms, tables, values, and dependency graphs are all views of one model.
+
+## Main Pages
+
+- [Data Calculator App](https://calc.cognotik.com/): Interactive local-first typed reactive workbook in the browser.
+- [Documentation](https://calc.cognotik.com/docs.html): Workbook language, formula reference, schemas, and CLI guide.
+- [Standalone CLI Bundle](https://calc.cognotik.com/datacalc.mjs): Self-contained Node.js CLI module for headless evaluation.
+- [Tool Overview](https://tools.cognotik.com/data-calculator/): Standalone overview, architecture notes, and showcase video on Cognotik Tools.
+- [Demo Series](https://tools.cognotik.com/data-calculator/demos/): Narrated Playwright walkthrough episodes.
+- [Showcase Video](https://tools.cognotik.com/data-calculator/video/): Full narrated showcase video.
+
+## Related
+
+- [Cognotik Tools Hub](https://tools.cognotik.com/): Directory of all Cognotik open-source browser tools.
+- [Source Repository](https://github.com/SimiaCryptus/DataCalculator): Open-source repository for Data Calculator.

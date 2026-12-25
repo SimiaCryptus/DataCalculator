@@ -1,0 +1,29 @@
+# Data Calculator — Agent Guide
+
+> A typed, relational, reactive workbook. Author `.datacalc` models, validate and evaluate scenarios headlessly with the zero-dependency Node.js CLI, solve optimization/constraint problems, and hand off live share links in the browser workbench.
+
+## Agent Onboarding
+
+- [Agent Onboarding & Authoring Guide (Markdown)](https://calc.cognotik.com/docs/onboarding.md): Quick start, recommended agent verification loop, optimization & constraint solving workflow, programmatic scripting, and share link handoff.
+- [Documentation Reader (HTML)](https://calc.cognotik.com/docs.html): Interactive browser reader for all Data Calculator documentation.
+
+## Agent Entry Points
+
+- [Standalone Node.js CLI & Library](https://calc.cognotik.com/datacalc.mjs): Single-file, zero-dependency ES module (`curl -fsSL https://calc.cognotik.com/datacalc.mjs -o datacalc.mjs`); run `node datacalc.mjs prompt` for a compact language cheatsheet, or `check`, `eval`, `solve`, `inspect`, `share`.
+- [Data Calculator Workbench](https://calc.cognotik.com/): Interactive local-first browser workbench.
+
+## Documentation
+
+- [Language & Standard Library Reference](https://calc.cognotik.com/docs/language.md): Complete syntax, types, relational queries, and all built-in functions.
+- [Node.js CLI & Scripting Reference](https://calc.cognotik.com/docs/cli.md): CLI subcommands, flags, exit codes, and ES module API.
+- [Optimization & Solvers](https://calc.cognotik.com/docs/optimization.md): Declarative `variable` & `goal` modeling, LP/MILP/NLP/blackbox solvers, and sensitivity analysis.
+- [Constraint Programming & Sequencing](https://calc.cognotik.com/docs/constraint-solving.md): Finite-domain CP, scheduling (`NO_OVERLAP`, `CUMULATIVE`), and routing.
+- [Workbook DSL & JSON Format](https://calc.cognotik.com/docs/format.md): EBNF grammar and canonical JSON interchange.
+- [Reactive Model & Semantics](https://calc.cognotik.com/docs/model.md): Value algebra, topological evaluation, and relation indexing.
+- [Host Integration & Embedding](https://calc.cognotik.com/docs/embedding.md): Declarative forms, mounted views, and sandboxed iframe embedding.
+
+## Related
+
+- [llms.txt](https://calc.cognotik.com/llms.txt): Site discovery index for LLMs.
+- [Tool Overview](https://tools.cognotik.com/data-calculator/): Standalone overview, demos, and showcase video on Cognotik Tools.
+- [Source Repository](https://github.com/SimiaCryptus/DataCalculator): Open-source repository for Data Calculator.
